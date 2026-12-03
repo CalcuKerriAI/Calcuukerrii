@@ -1,0 +1,2862 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0e1014">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icon.png">
+<title>CalcuKerri + AI</title>
+<style>
+  :root {
+    --bg-color: #8c8c8c; --calc-outer-bg: #7a7a7a; --calc-gap-border: rgba(255, 255, 255, 0.16);
+    --calc-bg: #c4c4c4; --calc-border: #1a1a1a; --head-bg: #c4c4c4;
+    --muzzle-bg: #ffffff; --ear-inner: #ffb6c1; --cheek-color: #ffb6c1; --display-bg: #4a4a4a;
+    --display-text: #ffffff; --btn-bg: #ffffff; --btn-text: #1a1a1a; --btn-shadow: #999999;
+    --tail-bg: #c4c4c4; --line-color: #1a1a1a; --menu-bg: #ffffff; --menu-text: #1a1a1a;
+    --menu-btn-bg: #f0f0f0; --splash-bg: #f7f7f7; --splash-dot: #d4d4d4; --splash-text: #1a1a1a;
+    --splash-muted: #555555; --splash-accent-bg: #1a1a1a; --splash-accent-text: #ffffff;
+    --formula-card-bg: #ffffff; --formula-card-text: #1a1a1a; --formula-label-text: #333333;
+    --formula-divider: #d4d4d4; --formula-accent: #1a1a1a; --formula-badge-text: #ffffff;
+    --chat-bg: #f7f7f7; --chat-msg-user: #1a1a1a; --chat-msg-user-text: #ffffff;
+    --chat-msg-ai: #e0e0e0; --chat-msg-ai-text: #1a1a1a; --chat-input-bg: #ffffff;
+    --safe-top: env(safe-area-inset-top, 0px); --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --color-sync: 0.28s;
+    --ease-pro: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-mech: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-spring: cubic-bezier(0.34, 1.36, 0.64, 1);
+  }
+
+  body.midnight-smoke-theme {
+    --bg-color: #0e1014; --calc-outer-bg: #1b2029; --calc-gap-border: rgba(184, 181, 214, 0.28);
+    --calc-bg: #2c313c; --calc-border: #090a0d; --head-bg: #2c313c;
+    --muzzle-bg: #d8dde6; --ear-inner: #b8b5d6; --cheek-color: #b8b5d6; --display-bg: #121418;
+    --display-text: #eef2f7; --btn-bg: #1f232b; --btn-text: #eef2f7; --btn-shadow: #090a0d;
+    --tail-bg: #2c313c; --line-color: #090a0d; --menu-bg: #23262d; --menu-text: #eef2f7;
+    --menu-btn-bg: #16181d; --splash-bg: #191c22; --splash-dot: #343a46; --splash-text: #eef2f7;
+    --splash-muted: #aeb6c4; --splash-accent-bg: #b8b5d6; --splash-accent-text: #14161a;
+    --formula-card-bg: #232730; --formula-card-text: #eef2f7; --formula-label-text: #c2c9d6;
+    --formula-divider: #383e4b; --formula-accent: #b8b5d6; --formula-badge-text: #14161a;
+    --chat-bg: #14161a; --chat-msg-user: #b8b5d6; --chat-msg-user-text: #14161a;
+    --chat-msg-ai: #232730; --chat-msg-ai-text: #eef2f7; --chat-input-bg: #232730;
+  }
+  body.midnight-smoke-theme .splash-settings-btn,
+  body.midnight-smoke-theme .tg-exit-pill,
+  body.midnight-smoke-theme .fractions-open-btn,
+  body.midnight-smoke-theme .start-btn,
+  body.midnight-smoke-theme .grade-btn:not(.active),
+  body.midnight-smoke-theme .photo-search-btn:not(.primary),
+  body.midnight-smoke-theme .photo-pick-btn,
+  body.midnight-smoke-theme .mini-option-btn:not(.selected),
+  body.midnight-smoke-theme .big-font-bold-btn:not(.selected),
+  body.midnight-smoke-theme .display-menu-btn:not(.selected),
+  body.midnight-smoke-theme .sound-btn:not(.off),
+  body.midnight-smoke-theme .theme-btn:not(.selected),
+  body.midnight-smoke-theme .tr-mini-btn,
+  body.midnight-smoke-theme .forehead-exit-btn {
+    background-color: #2b293d;
+    color: #e4e1ff;
+    border-color: #b8b5d6;
+  }
+  body.midnight-smoke-theme .start-btn,
+  body.midnight-smoke-theme .splash-settings-btn,
+  body.midnight-smoke-theme .tg-exit-pill,
+  body.midnight-smoke-theme .fractions-open-btn {
+    box-shadow: 0 3px 0 #b8b5d6;
+  }
+  body.midnight-smoke-theme .big-font-bold-btn.selected,
+  body.midnight-smoke-theme .mini-option-btn.selected,
+  body.midnight-smoke-theme .display-menu-btn.selected,
+  body.midnight-smoke-theme .theme-btn.selected,
+  body.midnight-smoke-theme .grade-btn.active {
+    background-color: #b8b5d6;
+    color: #14161a;
+    border-color: #e4e1ff;
+  }
+
+  * {
+    box-sizing: border-box; margin: 0; padding: 0;
+    user-select: none; -webkit-user-select: none;
+    -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
+    outline: none; touch-action: manipulation;
+  }
+  html, body { width: 100%; height: 100dvh; min-height: 100dvh; overflow: hidden; background-color: var(--bg-color); }
+  body {
+    font-family: 'Courier New', Courier, monospace; background-color: var(--bg-color);
+    display: flex; justify-content: center; align-items: center;
+    transition: background-color var(--color-sync) ease, color var(--color-sync) ease;
+    color: var(--menu-text);
+  }
+  body.app-font-rounded, body.app-font-rounded * {
+    font-family: 'SF Pro Rounded', 'Nunito', 'Quicksand', 'Varela Round', 'Trebuchet MS', -apple-system, sans-serif;
+    font-weight: 600; letter-spacing: 0.2px;
+  }
+  body.app-font-bold, body.app-font-bold * {
+    font-family: 'SF Pro Display', 'Arial Black', 'Helvetica Neue', system-ui, sans-serif;
+    font-weight: 900; letter-spacing: -0.5px;
+  }
+  body.app-font-mono, body.app-font-mono * {
+    font-family: 'Courier New', Courier, monospace;
+    font-weight: 700; letter-spacing: 0;
+  }
+  input, textarea, select { user-select: text; -webkit-user-select: text; }
+  #panicZone { position: fixed; top: var(--safe-top); left: 0; width: 56px; height: 48px; z-index: 2600; background: transparent; pointer-events: none; }
+
+  .screen {
+    position: fixed; inset: 0; top: 0; width: 100%; height: 100%; display: none; flex-direction: column;
+    overflow: hidden; -webkit-overflow-scrolling: touch; background-color: var(--splash-bg);
+    will-change: transform, opacity;
+    transition: background-color var(--color-sync) ease, color var(--color-sync) ease;
+  }
+  .screen.active { display: flex; opacity: 1; animation: silkScreenOpen 0.55s var(--ease-pro) forwards; }
+  .screen.closing { display: none; opacity: 0; pointer-events: none; }
+
+  @keyframes silkScreenOpen {
+    0% { opacity: 0.85; transform: scale(0.99); }
+    100% { opacity: 1; transform: scale(1); }
+  }
+  @keyframes silkCalcIn {
+    0% { opacity: 0.85; transform: translateY(10px) scale(0.985); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes silkPopEnter {
+    0% { opacity: 0; transform: translateY(20px) scale(0.94); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes silkPopExit {
+    0% { opacity: 1; transform: translateY(0) scale(1); }
+    100% { opacity: 0; transform: translateY(14px) scale(0.96); }
+  }
+  @keyframes silkKeyPopIn {
+    0% { opacity: 0; transform: translateY(14px) scale(0.92); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes silkModalIn {
+    0% { opacity: 0; transform: translateY(22px) scale(0.94); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes silkModalOut {
+    0% { opacity: 1; transform: translateY(0) scale(1); }
+    100% { opacity: 0; transform: translateY(18px) scale(0.94); }
+  }
+  @keyframes silkSavedMsgIn {
+    0% { opacity: 0; transform: translateY(18px) scale(0.94); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes digitPopAnim {
+    0% { opacity: 0.3; transform: translateY(6px) scale(0.94); }
+    65% { opacity: 1; transform: translateY(-1px) scale(1.02); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes typingCursorBlink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+  }
+
+  .pop-anim {
+    opacity: 0;
+    transform: translateY(20px) scale(0.94);
+    will-change: transform, opacity;
+  }
+  .pop-anim.is-popping {
+    animation: silkPopEnter 0.85s var(--ease-pro) forwards;
+  }
+  .pop-anim.is-exiting {
+    pointer-events: none;
+    animation: silkPopExit 0.45s var(--ease-pro) forwards;
+  }
+  .pop-anim.is-settled {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    animation: none;
+    transition: opacity 0.38s var(--ease-pro), transform 0.45s var(--ease-pro), background-color var(--color-sync) ease, color var(--color-sync) ease, border-color var(--color-sync) ease;
+  }
+  .message.saved-enter {
+    opacity: 0;
+    transform: translateY(18px) scale(0.94);
+    will-change: transform, opacity;
+    animation: silkSavedMsgIn 0.8s var(--ease-pro) forwards;
+  }
+  .message.saved-settled {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    animation: none;
+    transition: opacity 0.38s var(--ease-pro), transform 0.45s var(--ease-pro), background-color var(--color-sync) ease, color var(--color-sync) ease, border-color var(--color-sync) ease;
+  }
+
+  #splashScreen {
+    background-color: var(--splash-bg); background-image: radial-gradient(var(--splash-dot) 1px, transparent 1px);
+    background-size: 20px 20px; padding: calc(var(--safe-top) + 12px) 20px calc(var(--safe-bottom) + 14px);
+    overflow-y: auto; z-index: 1000; color: var(--splash-text); justify-content: flex-start; gap: 14px;
+  }
+  #splashScreen > * { width: 100%; max-width: 680px; margin-left: auto; margin-right: auto; position: relative; z-index: 10; }
+  .splash-top-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-shrink: 0; padding-top: 4px; position: relative; z-index: 30; }
+  .creator-tag { font-size: 0.78rem; font-weight: 900; color: var(--splash-text); text-transform: uppercase; letter-spacing: 0.8px; }
+  .version-faint { color: var(--splash-muted); opacity: 0.42; font-weight: 800; }
+  .splash-settings-btn {
+    padding: 8px 14px; border-radius: 999px; border: 2.5px solid var(--calc-border);
+    background: var(--btn-bg); color: var(--btn-text); font-size: 0.85rem; font-weight: 900;
+    box-shadow: 0 3px 0 var(--calc-border); cursor: pointer; position: relative; z-index: 35;
+    transition: transform 0.55s var(--ease-spring), box-shadow 0.5s var(--ease-pro), background-color var(--color-sync) ease, color var(--color-sync) ease, border-color var(--color-sync) ease;
+  }
+  .splash-settings-btn:active { transform: translateY(2px) scale(0.95); box-shadow: 0 1px 0 var(--calc-border); transition-duration: 0.14s; }
+  .splash-hero-block { flex-shrink: 0; }
+  .pre-title { font-size: 1rem; font-weight: 900; color: var(--splash-text); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 3px; }
+  .main-title { font-size: 2.05rem; font-weight: 900; color: var(--splash-text); line-height: 1.08; margin-bottom: 8px; text-transform: uppercase; letter-spacing: -0.8px; }
+  .main-title .brand-hold-pill {
+    background-color: var(--splash-accent-bg); color: var(--splash-accent-text);
+    padding: 1px 9px; border-radius: 8px; display: inline-block; margin-top: 2px;
+    cursor: pointer; position: relative;
+    transition: background-color var(--color-sync) ease, color var(--color-sync) ease, transform 0.45s var(--ease-spring), box-shadow 0.45s var(--ease-pro);
+  }
+  .main-title .brand-hold-pill.is-holding {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 3px var(--calc-border), 0 0 18px rgba(0, 0, 0, 0.25);
+  }
+  .subtitle { font-size: 0.92rem; color: var(--splash-muted); line-height: 1.32; max-width: 96%; }
+  .center-dark-block {
+    flex: 1; min-height: 160px; max-height: 360px;
+    background: linear-gradient(180deg, var(--display-bg) 0%, var(--calc-bg) 100%);
+    border: 3px solid var(--calc-border); border-radius: 20px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.16);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+    padding: 14px; text-align: center;
+    color: var(--display-text); font-size: 0.92rem; font-weight: 900; letter-spacing: 1.1px;
+    text-transform: uppercase; cursor: pointer;
+    transition: transform 0.65s var(--ease-spring), box-shadow 0.6s var(--ease-pro), background var(--color-sync) ease, border-color var(--color-sync) ease;
+  }
+  .center-dark-block:active { transform: translateY(3px) scale(0.978); box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2); transition-duration: 0.14s; }
+  .center-dark-sub { font-size: 0.74rem; font-weight: 700; letter-spacing: 0.5px; text-transform: none; opacity: 0.88; }
+  .bottom-action { display: flex; flex-direction: column; align-items: center; gap: 8px; flex-shrink: 0; margin-top: auto; }
+  .start-btn {
+    background: var(--btn-bg); color: var(--btn-text); width: 100%; padding: 14px; border-radius: 14px;
+    font-size: 1.1rem; font-weight: 900; border: 3px solid var(--calc-border); cursor: pointer;
+    box-shadow: 0 4px 0 var(--btn-shadow); text-align: center;
+    transition: transform 0.55s var(--ease-spring), box-shadow 0.5s var(--ease-pro), background-color var(--color-sync) ease, color var(--color-sync) ease, border-color var(--color-sync) ease;
+  }
+  .start-btn:active { transform: translateY(3px) scale(0.978); box-shadow: 0 1px 0 var(--btn-shadow); transition-duration: 0.14s; }
+  .how-it-works-btn {
+    font-size: 0.95rem; color: var(--splash-text); font-weight: 800; cursor: pointer;
+    text-decoration: underline; text-underline-offset: 3px; background: transparent;
+    border: none; padding: 6px 12px; display: inline-block; width: auto; box-shadow: none;
+    transition: opacity 0.4s var(--ease-pro), transform 0.45s var(--ease-spring);
+  }
+
+  #formulasScreen, #settingsScreen, #browserScreen, #helpScreen, #fractionsScreen {
+    background-color: var(--splash-bg); background-image: radial-gradient(var(--splash-dot) 1px, transparent 1px);
+    background-size: 20px 20px; z-index: 1500; color: var(--splash-text); overflow-y: auto;
+    padding: calc(var(--safe-top) + 10px) 18px calc(var(--safe-bottom) + 64px);
+  }
+  #formulasScreen > *, #settingsScreen > *, #browserScreen > *, #helpScreen > *, #fractionsScreen > * {
+    width: 100%; max-width: 720px; margin-left: auto; margin-right: auto; position: relative; z-index: 10; flex-shrink: 0;
+  }
+  .page-top-bar { display: flex; justify-content: flex-end; align-items: center; margin-bottom: 8px; gap: 8px; flex-shrink: 0; padding-top: 4px; position: relative; z-index: 35; }
+  .tg-exit-pill {
+    display: inline-flex; align-items: center; gap: 8px; padding: 6px 8px 6px 14px; border-radius: 999px;
+    border: 2.5px solid var(--calc-border); background: var(--btn-bg); color: var(--btn-text);
+    font-size: 0.88rem; font-weight: 900; line-height: 1; box-shadow: 0 3px 0 var(--calc-border); cursor: pointer;
+    position: relative; z-index: 40;
+    transition: transform 0.55s var(--ease-spring), box-shadow 0.5s var(--ease-pro), background-color var(--color-sync) ease, color var(--color-sync) ease, border-color var(--color-sync) ease;
+  }
+  .tg-exit-pill:active { transform: translateY(2px) scale(0.95); box-shadow: 0 1px 0 var(--calc-border); transition-duration: 0.14s; }
+  .tg-exit-chevron {
+    width: 24px; height: 24px; border-radius: 50%; background: var(--formula-accent);
+    color: var(--formula-badge-text); display: inline-flex; align-items: center; justify-content: center;
+    transition: transform 0.55s var(--ease-spring), background-color var(--color-sync) ease;
+  }
+  .tg-exit-chevron svg { width: 13px; height: 13px; stroke: currentColor; fill: none; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; }
+
+  .fractions-open-btn {
+    display: inline-flex; align-items: center; gap: 8px; padding: 6px 8px 6px 14px; border-radius: 999px;
+    border: 2.5px solid var(--calc-border); background: var(--btn-bg); color: var(--btn-text);
+    font-size: 0.88rem; font-weight: 900; line-height: 1; box-shadow: 0 3px 0 var(--calc-border); cursor: pointer;
+    position: relative; z-index: 40;
+    transition: transform 0.55s var(--ease-spring), box-shadow 0.5s var(--ease-pro), background-color var(--color-sync) ease, color var(--color-sync) ease, border-color var(--color-sync) ease;
+  }
+  .fractions-open-btn:active { transform: translateY(2px) scale(0.95); box-shadow: 0 1px 0 var(--calc-border); transition-duration: 0.14s; }
+  .fractions-open-chevron {
+    width: 24px; height: 24px; border-radius: 50%; background: var(--formula-accent);
+    color: var(--formula-badge-text); display: inline-flex; align-items: center; justify-content: center;
+    font-size: 0.72rem; font-weight: 900;
+    transition: transform 0.55s var(--ease-spring), background-color var(--color-sync) ease;
+  }
+
+  .formulas-hero-title { font-size: 2rem; font-weight: 900; line-height: 1.06; letter-spacing: -0.7px; text-transform: uppercase; color: var(--splash-text); margin-bottom: 4px; }
+  .formulas-hero-title span { background-color: var(--formula-accent); color: var(--formula-badge-text); padding: 1px 10px; border-radius: 8px; display: inline-block; transition: background-color var(--color-sync) ease, color var(--color-sync) ease; }
+  .formulas-subtitle { font-size: 0.88rem; font-weight: 900; color: var(--splash-muted); margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .help-left-sub { font-size: 0.95rem; font-weight: 900; color: var(--splash-text); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 6px; text-align: left; }
+
+  .ios-segmented {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding: 4px;
+    border-radius: 16px;
+    border: 3px solid var(--calc-border);
+    background: var(--menu-btn-bg);
+    box-shadow: 0 3px 0 var(--btn-shadow);
+    margin-bottom: 14px;
+    transition: background-color var(--color-sync) ease, border-color var(--color-sync) ease;
+  }
+  .ios-segment-thumb {
+    position: absolute;
+    top: 4px;
+    bottom: 4px;
+    left: 4px;
+    width: calc(50% - 4px);
+    border-radius: 11px;
+    background: var(--formula-accent);
+    border: 2px solid var(--calc-border);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+    transition: transform 0.72s var(--ease-spring), background-color var(--color-sync) ease;
+    z-index: 1;
+    pointer-events: none;
+  }
+  .ios-segmented.is-translate .ios-segment-thumb {
+    transform: translateX(100%);
+  }
+  .ios-segment-btn {
+    position: relative;
+    z-index: 2;
+    padding: 9px 10px;
+    border: none;
+    background: transparent;
+    box-shadow: none;
+    border-radius: 11px;
+    font-size: 0.92rem;
+    font-weight: 900;
+    color: var(--menu-text);
+    cursor: pointer;
+    transition: color 0.45s var(--ease-pro), transform 0.35s var(--ease-mech);
+  }
+  .ios-segment-btn.active {
+    color: var(--formula-badge-text);
+  }
+  .ios-segment-btn:active {
+    transform: scale(0.96);
+  }
+
+  .hub-tab-panel {
+    display: none;
+    flex-direction: column;
+    will-change: transform, opacity;
+  }
+  .hub-tab-panel.active {
+    display: flex;
+    animation: silkPopEnter 0.82s var(--ease-pro) forwards;
+  }
+  .hub-tab-panel.closing {
+    display: flex;
+    pointer-events: none;
+    animation: silkPopExit 0.45s var(--ease-pro) forwards;
+  }
+
+  .translate-main-card {
+    background: var(--formula-card-bg);
+    color: var(--formula-card-text);
+    border: 3px solid var(--calc-border);
+    border-radius: 22px;
+    padding: 16px;
+    margin-bottom: 14px;
+    box-shadow: 0 4px 0 var(--formula-accent);
+    transition: background-color var(--color-sync) ease, color var(--color-sync) ease, border-color var(--color-sync) ease;
+  }
+  .tr-pane-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .tr-lang-label {
+    font-size: 0.92rem;
+    font-weight: 900;
+    color: var(--formula-card-text);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .tr-lang-label.target-accent {
+    color: var(--formula-accent);
+  }
+  .tr-lang-tag {
+    font-size: 0.72rem;
+    padding: 2px 7px;
+    border-radius: 999px;
+    border: 2px solid var(--calc-border);
+    background: var(--formula-accent);
+    color: var(--formula-badge-text);
+    transition: background-color var(--color-sync) ease, color var(--color-sync) ease;
+  }
+  .tr-pane-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .tr-mini-btn {
+    padding: 4px 9px;
+    border-radius: 999px;
+    border: 2px solid var(--calc-border);
+    background: var(--btn-bg);
+    color: var(--btn-text);
+    font-size: 0.76rem;
+    font-weight: 900;
+    box-shadow: 0 2px 0 var(--calc-border);
+    cursor: pointer;
+    transition: transform 0.5s var(--ease-spring), background-color var(--color-sync) ease, color var(--color-sync) ease;
+  }
+  .tr-mini-btn:active {
+    transform: translateY(1px) scale(0.93);
+  }
+  .tr-source-textarea {
+    width: 100%;
+    min-height: 76px;
+    max-height: 180px;
+    resize: none;
+    border: none;
+    background: transparent;
+    color: var(--formula-card-text);
+    font-size: 1.38rem;
+    font-weight: 900;
+    line-height: 1.28;
+    padding: 2px 0;
+  }
+  .tr-source-textarea::placeholder {
+    color: var(--splash-muted);
+    opacity: 0.55;
+  }
+  .tr-divider-row {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 12px 0;
+  }
+  .tr-divider-line {
+    width: 100%;
+    height: 2px;
+    background: var(--formula-divider);
+    border-radius: 2px;
+  }
+  .tr-swap-btn {
+    position: absolute;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 3px solid var(--calc-border);
+    background: var(--formula-accent);
+    color: var(--formula-badge-text);
+    box-shadow: 0 3px 0 var(--calc-border);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.7s var(--ease-spring), background-color var(--color-sync) ease;
+  }
+  .tr-swap-btn.rotated {
+    transform: rotate(180deg);
+  }
+  .tr-swap-btn:active {
+    transform: scale(0.9);
+  }
+  .tr-swap-btn svg {
+    width: 20px;
+    height: 20px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .tr-result-box {
+    min-height: 64px;
+    font-size: 1.38rem;
+    font-weight: 900;
+    line-height: 1.3;
+    color: var(--formula-card-text);
+    word-wrap: break-word;
+    white-space: pre-line;
+    transition: opacity 0.35s var(--ease-pro);
+  }
+  .tr-result-box.is-placeholder {
+    color: var(--splash-muted);
+    opacity: 0.55;
+  }
+  .tr-bottom-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 10px;
+    padding-top: 8px;
+    border-top: 1.5px dashed var(--formula-divider);
+  }
+  .tr-status-text {
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: var(--splash-muted);
+  }
+  .tr-go-btn {
+    padding: 7px 14px;
+    border-radius: 12px;
+    border: 2.5px solid var(--calc-border);
+    background: var(--formula-accent);
+    color: var(--formula-badge-text);
+    font-size: 0.84rem;
+    font-weight: 900;
+    box-shadow: 0 2px 0 var(--calc-border);
+    cursor: pointer;
+    transition: transform 0.5s var(--ease-spring), background-color var(--color-sync) ease;
+  }
+  .tr-go-btn:active { transform: translateY(1px) scale(0.95); }
+
+  .browser-url-row { display: flex; gap: 8px; margin-bottom: 10px; }
+  .browser-url-input {
+    flex: 1; min-width: 0; padding: 11px 13px; border-radius: 14px; border: 3px solid var(--calc-border);
+    background: var(--formula-card-bg); color: var(--formula-card-text); font-size: 0.94rem; font-weight: 700;
+    box-shadow: 0 3px 0 var(--formula-accent); transition: background-color var(--color-sync) ease, color var(--color-sync) ease, transform 0.45s var(--ease-pro);
+  }
+  .browser-url-input::placeholder { color: var(--splash-muted); opacity: 0.8; }
+  .browser-go-btn {
+    padding: 0 14px; border-radius: 14px; border: 3px solid var(--calc-border);
+    background: var(--formula-accent); color: var(--formula-badge-text); font-size: 0.9rem; font-weight: 900;
+    box-shadow: 0 3px 0 var(--formula-accent); cursor: pointer; transition: transform 0.55s var(--ease-spring), box-shadow 0.5s var(--ease-pro), background-color var(--color-sync) ease;
+  }
+  .browser-go-btn:active { transform: translateY(2px) scale(0.95); box-shadow: 0 1px 0 var(--calc-border); transition-duration: 0.14s; }
+  .browser-quick-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
+  .browser-quick-btn {
+    padding: 9px 10px; border-radius: 13px; border: 3px solid var(--calc-border);
+    background: var(--menu-btn-bg); color: var(--menu-text); font-size: 0.84rem; font-weight: 900;
+    box-shadow: 0 3px 0 var(--btn-shadow); cursor: pointer; transition: transform 0.55s var(--ease-spring), box-shadow 0.5s var(--ease-pro), background-color var(--color-sync) ease, color var(--color-sync) ease;
+  }
+  .browser-quick-btn:active { transform: translateY(2px) scale(0.95); box-shadow: 0 1px 0 var(--btn-shadow); transition-duration: 0.14s; }
+  .photo-search-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+  .photo-search-btn {
+    padding: 10px; border-radius: 13px; border: 3px solid var(--calc-border);
+    background: var(--btn-bg); color: var(--btn-text); font-size: 0.86rem; font-weight: 900;
+    box-shadow: 0 3px 0 var(--calc-border); cursor: pointer; transition: transform 0.55s var(--ease-spring), box-shadow 0.5s var(--ease-pro), background-color var(--color-sync) ease, color var(--color-sync) ease;
+  }
+  .photo-search-btn:active { transform: translateY(2px) scale(0.95); box-shadow: 0 1px 0 var(--btn-shadow); transition-duration: 0.14s; }
+  .photo-search-btn.primary { background: var(--formula-accent); color: var(--formula-badge-text); }
+  .photo-search-preview {
+    display: none; align-items: center; gap: 10px; margin-top: 10px; padding: 8px 10px;
+    border-radius: 13px; border: 2px dashed var(--calc-border); background: var(--menu-btn-bg);
+  }
+  .photo-search-preview.active { display: flex; }
+  .photo-search-preview img { width: 48px; height: 48px; border-radius: 9px; object-fit: cover; border: 2px solid var(--calc-border); }
+  .photo-search-result {
+    margin-top: 10px; padding: 10px 12px; border-radius: 13px; border: 2px solid var(--formula-divider);
+    background: var(--menu-btn-bg); color: var(--formula-card-text); font-size: 0.9rem; font-weight: 700;
+    line-height: 1.4; white-space: pre-line; display: none;
+  }
+  .photo-search-result.visible { display: block; }
+
+  .grade-selector { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 10px; }
+  .grade-btn {
+    padding: 9px 6px; border-radius: 13px; border: 3px solid var(--calc-border);
+    background: var(--btn-bg); color: var(--btn-text); font-size: 0.86rem; font-weight: 900;
+    box-shadow: 0 3px 0 var(--calc-border); cursor: pointer; transition: transform 0.55s var(--ease-spring), background-color var(--color-sync) ease, color var(--color-sync) ease, border-color var(--color-sync) ease;
+  }
+  .grade-btn:active { transform: translateY(2px) scale(0.95); transition-duration: 0.14s; }
+  .grade-btn.active { background: var(--formula-accent); color: var(--formula-badge-text); }
+  .formula-search-wrap { position: relative; margin-bottom: 14px; }
+  .formula-search-input {
+    width: 100%; padding: 11px 38px 11px 13px; border-radius: 14px; border: 3px solid var(--calc-border);
+    background: var(--formula-card-bg); color: var(--formula-card-text); font-size: 0.96rem; font-weight: 700;
+    box-shadow: 0 3px 0 var(--formula-accent); transition: background-color var(--color-sync) ease, color var(--color-sync) ease;
+  }
+  .formula-search-clear {
+    position: absolute; right: 8px; top: 50%; transform: translateY(-50%); width: 26px; height: 26px;
+    border-radius: 50%; border: 2px solid var(--calc-border); background: var(--menu-btn-bg); color: var(--menu-text);
+    font-size: 0.85rem; font-weight: 900; box-shadow: none; cursor: pointer; display: none;
+    align-items: center; justify-content: center;
+  }
+  .formula-search-clear.visible { display: flex; }
+  .formula-subject-card {
+    background: var(--formula-card-bg); color: var(--formula-card-text); border: 3px solid var(--calc-border);
+    border-radius: 18px; padding: 14px 15px; margin-bottom: 12px; box-shadow: 0 4px 0 var(--formula-accent);
+    transition: background-color var(--color-sync) ease, color var(--color-sync) ease, border-color var(--color-sync) ease;
+  }
+  .formula-subject-title {
+    font-size: 1rem; font-weight: 900; margin-bottom: 9px; padding-bottom: 6px;
+    border-bottom: 2px solid var(--formula-divider); color: var(--formula-card-text);
+    text-transform: uppercase; letter-spacing: 0.4px;
+  }
+  .frac-card-header {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    margin-bottom: 10px; padding-bottom: 7px; border-bottom: 2px solid var(--formula-divider);
+  }
+  .frac-card-header .formula-subject-title {
+    margin-bottom: 0; padding-bottom: 0; border-bottom: none;
+  }
+  .frac-clear-red-btn {
+    padding: 6px 12px; border-radius: 11px; border: 2.5px solid var(--calc-border);
+    background-color: #ff4d4d; color: #ffffff; font-size: 0.82rem; font-weight: 900;
+    box-shadow: 0 3px 0 var(--calc-border); cursor: pointer; flex-shrink: 0;
+    transition: transform 0.45s var(--ease-spring), box-shadow 0.45s var(--ease-pro);
+  }
+  .frac-clear-red-btn:active { transform: translateY(2px) scale(0.95); box-shadow: 0 1px 0 var(--calc-border); }
+
+  .mood-disabled-note {
+    margin-top: 10px;
+    font-size: 0.82rem;
+    font-weight: 900;
+    color: #ff4d4d;
+    text-align: left;
+    line-height: 1.3;
+  }
+  .formula-item {
+    padding: 7px 4px; font-size: 0.92rem; line-height: 1.35; border-bottom: 1px dashed var(--formula-divider);
+    display: flex; justify-content: space-between; align-items: center; gap: 10px; cursor: pointer; border-radius: 8px;
+    transition: background-color 0.4s var(--ease-pro), transform 0.45s var(--ease-spring);
+  }
+  .formula-item:active { transform: scale(0.978); transition-duration: 0.14s; }
+  .formula-item:last-child { border-bottom: none; }
+  .formula-label { font-weight: 700; color: var(--formula-label-text); }
+  .formula-expr { font-weight: 900; color: var(--formula-card-text); text-align: right; font-size: 0.9rem; }
+  .help-item-card {
+    padding: 10px 12px; border-radius: 14px; border: 2px solid var(--formula-divider);
+    background: var(--menu-btn-bg); color: var(--formula-card-text); margin-bottom: 8px;
+    text-align: left; cursor: pointer;
+    transition: transform 0.45s var(--ease-spring), background-color var(--color-sync) ease, color var(--color-sync) ease;
+  }
+  .help-item-card:active { transform: scale(0.98); }
+  .help-item-card:last-child { margin-bottom: 0; }
+  .help-item-title { font-size: 0.94rem; font-weight: 900; margin-bottom: 3px; }
+  .help-item-desc { font-size: 0.85rem; font-weight: 700; opacity: 0.9; line-height: 1.35; }
+  .formula-empty {
+    text-align: center; padding: 24px 14px; font-weight: 900; color: var(--splash-muted);
+    background: var(--formula-card-bg); border: 3px dashed var(--calc-border); border-radius: 18px;
+  }
+
+  .frac-mode-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .frac-mode-radio {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 12px;
+    border-radius: 14px;
+    border: 3px solid var(--calc-border);
+    background: var(--menu-btn-bg);
+    color: var(--menu-text);
+    font-size: 0.9rem;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 3px 0 var(--btn-shadow);
+    transition: transform 0.45s var(--ease-spring), background-color var(--color-sync) ease, color var(--color-sync) ease;
+  }
+  .frac-mode-radio.active {
+    background: var(--formula-accent);
+    color: var(--formula-badge-text);
+  }
+  .frac-mode-radio:active { transform: scale(0.96); }
+  .frac-expr-board {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 12px 10px;
+    border-radius: 16px;
+    border: 2px solid var(--formula-divider);
+    background: var(--menu-btn-bg);
+    margin-bottom: 14px;
+  }
+  .frac-block {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+  .frac-block-title {
+    font-size: 0.82rem;
+    font-weight: 900;
+    color: var(--splash-muted);
+    text-transform: uppercase;
+  }
+  .frac-parts-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+  }
+  .frac-whole-input {
+    width: 50px;
+    height: 44px;
+    border-radius: 11px;
+    border: 2.5px solid var(--calc-border);
+    background: var(--chat-input-bg);
+    color: var(--formula-card-text);
+    font-size: 1rem;
+    font-weight: 900;
+    text-align: center;
+  }
+  .frac-whole-input.hidden {
+    display: none;
+  }
+  .frac-stack {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    width: 66px;
+  }
+  .frac-num-input, .frac-den-input {
+    width: 100%;
+    height: 36px;
+    border-radius: 9px;
+    border: 2.5px solid var(--calc-border);
+    background: var(--chat-input-bg);
+    color: var(--formula-card-text);
+    font-size: 0.96rem;
+    font-weight: 900;
+    text-align: center;
+  }
+  .frac-bar-line {
+    width: 100%;
+    height: 3px;
+    background: var(--calc-border);
+    border-radius: 2px;
+  }
+  .frac-sign-btn {
+    padding: 4px 10px;
+    border-radius: 9px;
+    border: 2px solid var(--calc-border);
+    background: var(--btn-bg);
+    color: var(--btn-text);
+    font-size: 0.82rem;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 2px 0 var(--calc-border);
+    transition: transform 0.4s var(--ease-spring);
+  }
+  .frac-sign-btn:active { transform: scale(0.92); }
+  .frac-op-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+  .frac-op-select {
+    height: 44px;
+    padding: 0 6px;
+    border-radius: 11px;
+    border: 2.5px solid var(--calc-border);
+    background: var(--formula-accent);
+    color: var(--formula-badge-text);
+    font-size: 1.05rem;
+    font-weight: 900;
+    text-align: center;
+    cursor: pointer;
+  }
+  .frac-calc-btn {
+    width: 100%;
+    padding: 13px 16px;
+    border-radius: 14px;
+    border: 3px solid var(--calc-border);
+    background: var(--formula-accent);
+    color: var(--formula-badge-text);
+    font-size: 1rem;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 4px 0 var(--calc-border);
+    transition: transform 0.5s var(--ease-spring), box-shadow 0.45s var(--ease-pro);
+  }
+  .frac-calc-btn:active { transform: translateY(2px) scale(0.98); box-shadow: 0 1px 0 var(--calc-border); }
+  .frac-result-box {
+    margin-top: 14px;
+    min-height: 112px;
+    padding: 22px 16px;
+    border-radius: 18px;
+    border: 3px solid var(--calc-border);
+    background: var(--menu-btn-bg);
+    color: var(--formula-card-text);
+    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.18rem;
+    font-weight: 900;
+    line-height: 1.5;
+    box-shadow: 0 4px 0 var(--btn-shadow);
+    transition: background-color var(--color-sync) ease, color var(--color-sync) ease, border-color var(--color-sync) ease;
+  }
+
+  .history-item-btn {
+    padding: 10px 12px; border-radius: 13px; border: 2px solid var(--calc-border);
+    background: var(--menu-btn-bg); color: var(--menu-text); font-size: 0.92rem; font-weight: 800;
+    display: flex; justify-content: space-between; align-items: center; gap: 10px; cursor: pointer;
+    transition: transform 0.45s var(--ease-spring);
+  }
+
+  #mainApp {
+    background-color: var(--bg-color);
+    justify-content: center;
+    align-items: center;
+    padding: calc(var(--safe-top) + 12px) 14px calc(var(--safe-bottom) + 12px);
+  }
+  .cat-calc-container {
+    position: relative;
+    width: 100%;
+    max-width: 390px;
+    height: 100%;
+    max-height: 760px;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--calc-outer-bg);
+    border: 2px solid var(--calc-gap-border);
+    border-radius: 36px;
+    padding: 8px;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+    will-change: transform, opacity;
+    z-index: 10;
+    transition: background-color var(--color-sync) ease, border-color var(--color-sync) ease, box-shadow 0.55s var(--ease-pro), max-width 0.65s var(--ease-pro), max-height 0.65s var(--ease-pro);
+  }
+  #mainApp.active .cat-calc-container {
+    animation: silkCalcIn 0.55s var(--ease-pro) forwards;
+  }
+
+  .plain-top-bar {
+    display: none;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+    flex-shrink: 0;
+    z-index: 35;
+  }
+  body.plain-calc-mode .plain-top-bar {
+    display: flex;
+  }
+  body.plain-calc-mode .tail,
+  body.plain-calc-mode .side-paw,
+  body.plain-calc-mode .bottom-paw,
+  body.plain-calc-mode .head {
+    display: none;
+  }
+  body.plain-calc-mode .body-frame {
+    margin-top: 0;
+    margin-bottom: 0;
+    padding: 14px;
+    border-radius: 26px;
+  }
+  body.plain-calc-mode .display {
+    margin-top: 4px;
+    height: 84px;
+  }
+
+  .tail { position: absolute; bottom: -20px; left: 50%; transform: translateX(-50%); width: 42px; height: 52px; background-color: var(--tail-bg); border: 4px solid var(--calc-border); border-radius: 18px; z-index: 0; pointer-events: none; transition: background-color var(--color-sync) ease, width 0.65s var(--ease-pro), height 0.65s var(--ease-pro), bottom 0.65s var(--ease-pro); }
+  .tail::after { content: ''; position: absolute; bottom: 0; left: -4px; width: calc(100% + 8px); height: 18px; background-color: var(--muzzle-bg); border-radius: 0 0 18px 18px; border-top: 4px solid var(--calc-border); pointer-events: none; transition: background-color var(--color-sync) ease; }
+  .body-frame { position: relative; flex: 1; min-height: 0; background-color: var(--calc-bg); border: 4px solid var(--calc-border); border-radius: 28px; z-index: 1; display: flex; flex-direction: column; padding: 12px; margin-top: 52px; margin-bottom: 14px; transition: background-color var(--color-sync) ease, margin 0.65s var(--ease-pro), padding 0.65s var(--ease-pro); }
+  .head { position: absolute; top: -52px; left: -4px; right: -4px; height: 106px; background-color: var(--head-bg); border: 4px solid var(--calc-border); border-radius: 46px 46px 18px 18px; z-index: 20; cursor: pointer; transition: background-color var(--color-sync) ease, height 0.65s var(--ease-pro), top 0.65s var(--ease-pro), transform 0.55s var(--ease-spring); }
+  .forehead-exit-btn {
+    position: absolute; top: 8px; left: 50%; transform: translateX(-50%);
+    padding: 2px 11px; border-radius: 999px; border: 2px solid var(--calc-border);
+    background-color: var(--btn-bg); color: var(--btn-text); font-size: 0.72rem; font-weight: 900;
+    line-height: 1.15; z-index: 35; cursor: pointer;
+    transition: transform 0.45s var(--ease-spring), background-color var(--color-sync) ease, color var(--color-sync) ease, border-color var(--color-sync) ease;
+  }
+  .ear { position: absolute; top: -22px; width: 44px; height: 38px; background-color: var(--head-bg); border: 4px solid var(--calc-border); border-radius: 26px 26px 0 0; z-index: 1; pointer-events: none; transition: transform 0.7s var(--ease-spring), background-color var(--color-sync) ease, width 0.65s var(--ease-pro), height 0.65s var(--ease-pro), top 0.65s var(--ease-pro); }
+  .ear::after { content: ''; position: absolute; bottom: 2px; left: 50%; transform: translateX(-50%); width: 22px; height: 18px; background-color: var(--ear-inner); border-radius: 12px 12px 0 0; pointer-events: none; transition: background-color var(--color-sync) ease; }
+  .ear.left { left: 18px; transform: rotate(-15deg); }
+  .ear.right { right: 18px; transform: rotate(15deg); }
+  .muzzle { position: absolute; bottom: -4px; left: 50%; transform: translateX(-50%); width: 85%; height: 70px; background-color: var(--muzzle-bg); border: 4px solid var(--calc-border); border-bottom: none; border-radius: 40px 40px 0 0; display: flex; flex-direction: column; align-items: center; z-index: 2; pointer-events: none; transition: background-color var(--color-sync) ease, height 0.65s var(--ease-pro); }
+  .eyes-container { position: absolute; top: 12px; width: 100%; display: flex; justify-content: center; gap: 36px; z-index: 3; pointer-events: none; }
+  .eye-wrapper { position: relative; width: 22px; height: 22px; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+  .eye-closed { position: absolute; width: 22px; height: 10px; border-bottom: 3.5px solid var(--line-color); border-radius: 50%; opacity: 1; pointer-events: none; transition: opacity 0.4s var(--ease-pro); }
+  .eye-open { position: absolute; width: 20px; height: 20px; background: #fff; border: 2.5px solid var(--calc-border); border-radius: 50%; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity 0.4s var(--ease-pro), transform 0.55s var(--ease-spring); }
+  .eye-open::after { content: ''; width: 9px; height: 11px; background: #2a2a2a; border-radius: 50%; pointer-events: none; }
+  .cat-eyes-open .eye-closed { opacity: 0; }
+  .cat-eyes-open .eye-open { opacity: 1; }
+  .cat-surprised .eye-closed { opacity: 0; }
+  .cat-surprised .eye-open { opacity: 1; width: 24px; height: 24px; }
+  .cat-angry .eye-closed { opacity: 0; }
+  .cat-angry .eye-open { opacity: 1; background: #ffe5e5; border-color: #b81d13; }
+  .cheeks { display: flex; gap: 58px; position: absolute; top: 30px; pointer-events: none; }
+  .cheek { width: 26px; height: 15px; background-color: var(--cheek-color); border-radius: 50%; pointer-events: none; transition: background-color var(--color-sync) ease; }
+  .nose-mouth { display: flex; flex-direction: column; align-items: center; position: absolute; bottom: 12px; pointer-events: none; }
+  .nose { width: 12px; height: 8px; background-color: var(--line-color); border-radius: 0 0 8px 8px; pointer-events: none; }
+  .mouth-line { display: flex; gap: 5px; margin-top: -2px; pointer-events: none; }
+  .mouth-line span { width: 12px; height: 7px; border-bottom: 3.5px solid var(--line-color); border-radius: 50%; pointer-events: none; }
+  .whiskers { position: absolute; top: 30px; width: 100%; display: flex; justify-content: space-between; padding: 0 12px; pointer-events: none; }
+  .whiskers div { display: flex; flex-direction: column; gap: 5px; pointer-events: none; }
+  .whiskers span { width: 22px; height: 2.5px; background: var(--line-color); border-radius: 2px; pointer-events: none; }
+
+  .display {
+    background-color: var(--display-bg); color: var(--display-text); border: 4px solid var(--calc-border);
+    border-radius: 14px; padding: 8px 14px; font-size: 2.4rem; text-align: right; font-weight: 900;
+    height: 76px; flex-shrink: 0; display: flex; align-items: center; justify-content: flex-end;
+    margin-top: 28px; z-index: 3; overflow: hidden; cursor: pointer;
+    transition: background-color var(--color-sync) ease, color var(--color-sync) ease, height 0.65s var(--ease-pro), font-size 0.65s var(--ease-pro), margin-top 0.65s var(--ease-pro);
+  }
+  .display.red-text { color: #ff3b30; }
+  .display-value {
+    display: inline-block;
+    will-change: transform, opacity;
+  }
+  .display-value.is-animating {
+    animation: digitPopAnim 0.48s var(--ease-spring) forwards;
+  }
+
+  .keys { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(5, 1fr); gap: 7px; margin-top: 10px; z-index: 3; transition: gap 0.65s var(--ease-pro), margin-top 0.65s var(--ease-pro); }
+  .keys button {
+    opacity: 0;
+    transform: translateY(14px) scale(0.92);
+    will-change: transform, opacity, box-shadow;
+  }
+  #mainApp.active .keys button {
+    animation: silkKeyPopIn 0.75s var(--ease-spring) forwards;
+  }
+  #mainApp.active .keys button:nth-child(1) { animation-delay: 0.05s; }
+  #mainApp.active .keys button:nth-child(2) { animation-delay: 0.08s; }
+  #mainApp.active .keys button:nth-child(3) { animation-delay: 0.11s; }
+  #mainApp.active .keys button:nth-child(4) { animation-delay: 0.14s; }
+  #mainApp.active .keys button:nth-child(5) { animation-delay: 0.17s; }
+  #mainApp.active .keys button:nth-child(6) { animation-delay: 0.20s; }
+  #mainApp.active .keys button:nth-child(7) { animation-delay: 0.23s; }
+  #mainApp.active .keys button:nth-child(8) { animation-delay: 0.26s; }
+  #mainApp.active .keys button:nth-child(9) { animation-delay: 0.29s; }
+  #mainApp.active .keys button:nth-child(10) { animation-delay: 0.32s; }
+  #mainApp.active .keys button:nth-child(11) { animation-delay: 0.35s; }
+  #mainApp.active .keys button:nth-child(12) { animation-delay: 0.38s; }
+  #mainApp.active .keys button:nth-child(13) { animation-delay: 0.41s; }
+  #mainApp.active .keys button:nth-child(14) { animation-delay: 0.44s; }
+  #mainApp.active .keys button:nth-child(15) { animation-delay: 0.47s; }
+  #mainApp.active .keys button:nth-child(16) { animation-delay: 0.50s; }
+  #mainApp.active .keys button:nth-child(17) { animation-delay: 0.53s; }
+  #mainApp.active .keys button:nth-child(18) { animation-delay: 0.56s; }
+  #mainApp.active .keys button:nth-child(19) { animation-delay: 0.59s; }
+
+  button {
+    background-color: var(--btn-bg); color: var(--btn-text); border: 3px solid var(--calc-border);
+    border-radius: 14px; font-size: 1.55rem; font-weight: 900; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 0 var(--btn-shadow);
+    position: relative;
+    transition: transform 0.5s var(--ease-spring), box-shadow 0.5s var(--ease-pro), background-color var(--color-sync) ease, color var(--color-sync) ease, font-size 0.65s var(--ease-pro);
+  }
+  button:active, button.is-pressed {
+    transform: translateY(4px) scale(0.945);
+    box-shadow: 0 0 0 var(--btn-shadow);
+    transition: transform 0.14s var(--ease-mech), box-shadow 0.14s var(--ease-mech);
+  }
+  .btn-eq { grid-column: span 2; }
+  .side-paw { position: absolute; width: 58px; height: 50px; background-color: var(--muzzle-bg); border: 4px solid var(--calc-border); border-radius: 50%; z-index: 0; top: 105px; pointer-events: none; transition: background-color var(--color-sync) ease, width 0.65s var(--ease-pro), height 0.65s var(--ease-pro), top 0.65s var(--ease-pro); }
+  .paw-left { left: -26px; transform: rotate(-28deg); }
+  .paw-right { right: -26px; transform: rotate(28deg); }
+  .bottom-paw { position: absolute; bottom: -10px; width: 58px; height: 36px; background-color: var(--muzzle-bg); border: 4px solid var(--calc-border); border-radius: 16px 16px 40px 40px; z-index: 0; pointer-events: none; transition: background-color var(--color-sync) ease, width 0.65s var(--ease-pro), height 0.65s var(--ease-pro), bottom 0.65s var(--ease-pro); }
+  .bottom-paw.left { left: 18px; }
+  .bottom-paw.right { right: 18px; }
+
+  body.pc-mode .cat-calc-container {
+    max-width: 520px;
+    max-height: 880px;
+    padding: 12px;
+    border-radius: 44px;
+  }
+  body.pc-mode .display { height: 92px; font-size: 2.9rem; padding: 10px 18px; border-radius: 18px; }
+  body.pc-mode .keys { gap: 10px; margin-top: 14px; }
+  body.pc-mode button { font-size: 1.8rem; border-radius: 18px; }
+
+  .menu-overlay {
+    position: fixed; inset: 0; background: rgba(0, 0, 0, 0.58);
+    display: flex; justify-content: center; align-items: center; z-index: 2200;
+    opacity: 0; pointer-events: none; transition: opacity 0.45s var(--ease-pro);
+  }
+  .menu-overlay.active { opacity: 1; pointer-events: all; }
+  .menu-overlay.closing { opacity: 0; pointer-events: none; transition: opacity 0.42s var(--ease-pro); }
+  .menu-content {
+    background-color: var(--menu-bg); color: var(--menu-text); border: 4px solid var(--calc-border);
+    border-radius: 22px; width: 92%; max-width: 380px; max-height: 86%; overflow-y: auto;
+    padding: 20px; text-align: center; position: relative; box-shadow: 0 10px 26px rgba(0, 0, 0, 0.4);
+    opacity: 0; transform: translateY(22px) scale(0.94);
+    will-change: transform, opacity;
+    transition: background-color var(--color-sync) ease, color var(--color-sync) ease;
+  }
+  .menu-content.chats-manager-modal {
+    width: 95%;
+    max-width: 520px;
+    max-height: 90%;
+    padding: 22px 20px;
+    border-radius: 26px;
+  }
+  .menu-overlay.active .menu-content { animation: silkModalIn 0.8s var(--ease-pro) forwards; }
+  .menu-overlay.closing .menu-content { animation: silkModalOut 0.45s var(--ease-pro) forwards; }
+  .menu-title { font-size: 1.25rem; font-weight: 900; color: var(--menu-text); margin-bottom: 14px; text-transform: uppercase; letter-spacing: 0.8px; padding-right: 40px; text-align: left; }
+  .chats-summary-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    margin-bottom: 10px; padding: 8px 12px; border-radius: 13px;
+    border: 2px solid var(--formula-divider); background: var(--menu-btn-bg);
+    font-size: 0.82rem; font-weight: 800; color: var(--splash-muted); text-align: left;
+  }
+  .chat-filter-input {
+    width: 100%; padding: 10px 12px; border-radius: 13px; border: 3px solid var(--calc-border);
+    background: var(--chat-input-bg); color: var(--menu-text); font-size: 0.92rem; font-weight: 800;
+    margin-bottom: 10px;
+  }
+  .close-btn { position: absolute; top: 14px; right: 14px; width: 36px; height: 36px; background-color: var(--menu-btn-bg); border: 3px solid var(--calc-border); border-radius: 50%; font-size: 1.2rem; display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--btn-text); font-weight: 900; transition: transform 0.45s var(--ease-spring); }
+  .close-btn:active { transform: scale(0.88); transition-duration: 0.14s; }
+  .menu-section { margin-bottom: 6px; }
+  .menu-section-title { font-size: 0.82rem; color: var(--menu-text); opacity: 0.85; margin-bottom: 7px; text-align: left; font-weight: 700; }
+  .theme-options { display: grid; grid-template-columns: 1fr; gap: 10px; }
+  .mood-grid, .font-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .sound-options, .display-menu-options { display: flex; flex-direction: column; gap: 8px; }
+  .history-list { display: flex; flex-direction: column; gap: 10px; padding: 4px 4px 10px; margin-bottom: 10px; max-height: 46vh; overflow-y: auto; }
+  .chat-card-item {
+    padding: 12px 13px; border-radius: 16px; font-size: 0.94rem; font-weight: 900; cursor: pointer;
+    border: 3px solid var(--calc-border); box-shadow: 0 3px 0 var(--btn-shadow);
+    background-color: var(--menu-btn-bg); color: var(--menu-text); display: flex;
+    flex-direction: column; gap: 8px; text-align: left;
+    transition: transform 0.55s var(--ease-spring), box-shadow 0.5s var(--ease-pro), background-color var(--color-sync) ease;
+  }
+  .chat-card-item:active { transform: translateY(2px) scale(0.975); box-shadow: 0 1px 0 var(--btn-shadow); transition-duration: 0.14s; }
+  .chat-card-item.active-chat { background-color: var(--formula-accent); color: var(--formula-badge-text); }
+  .chat-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .chat-card-title { font-size: 0.98rem; font-weight: 900; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .chat-card-badge { font-size: 0.78rem; font-weight: 900; padding: 2px 8px; border-radius: 999px; border: 2px solid var(--calc-border); background: var(--btn-bg); color: var(--btn-text); flex-shrink: 0; }
+  .chat-card-preview { font-size: 0.82rem; font-weight: 700; opacity: 0.85; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .chat-card-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chat-mini-action {
+    padding: 5px 9px; border-radius: 9px; border: 2px solid var(--calc-border);
+    background: var(--btn-bg); color: var(--btn-text); font-size: 0.76rem; font-weight: 900;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
+    transition: transform 0.45s var(--ease-spring);
+  }
+  .chat-mini-action:active { transform: scale(0.92); transition-duration: 0.14s; }
+  .chat-mini-action.danger { background: #ff4d4d; color: #ffffff; }
+  .chat-rename-row { width: 100%; display: flex; align-items: center; gap: 6px; }
+  .chat-rename-input { flex: 1; min-width: 0; padding: 7px 9px; border-radius: 10px; border: 2px solid var(--calc-border); background: var(--chat-input-bg); color: var(--menu-text); font-size: 0.9rem; font-weight: 800; }
+  .chat-rename-action { padding: 7px 10px; border-radius: 9px; border: 2px solid var(--calc-border); background: var(--btn-bg); color: var(--btn-text); font-size: 0.82rem; font-weight: 900; cursor: pointer; }
+  .history-empty { padding: 18px 14px; border-radius: 15px; border: 3px dashed var(--calc-border); background-color: var(--menu-btn-bg); color: var(--menu-text); font-size: 0.92rem; font-weight: 900; text-align: center; }
+  .big-font-bold-btn {
+    width: 100%; margin-top: 8px; padding: 10px 12px; border-radius: 13px; font-size: 0.92rem; font-weight: 900;
+    cursor: pointer; border: 3px solid var(--calc-border); background-color: var(--menu-btn-bg); color: var(--menu-text);
+    box-shadow: 0 3px 0 var(--btn-shadow); text-align: center;
+    transition: transform 0.55s var(--ease-spring), box-shadow 0.5s var(--ease-pro), background-color var(--color-sync) ease, color var(--color-sync) ease, border-color var(--color-sync) ease;
+  }
+  .big-font-bold-btn:active { transform: translateY(2px) scale(0.97); box-shadow: 0 1px 0 var(--btn-shadow); transition-duration: 0.14s; }
+  .big-font-bold-btn.selected, .mini-option-btn.selected, .display-menu-btn.selected, .theme-btn.selected { background-color: var(--splash-accent-bg); color: var(--splash-accent-text); }
+  .mini-option-btn {
+    padding: 9px 8px; border-radius: 13px; font-size: 0.88rem; font-weight: 900; cursor: pointer;
+    border: 3px solid var(--calc-border); background-color: var(--menu-btn-bg); color: var(--menu-text);
+    box-shadow: 0 3px 0 var(--btn-shadow); text-align: center;
+    transition: transform 0.55s var(--ease-spring), box-shadow 0.5s var(--ease-pro), background-color var(--color-sync) ease, color var(--color-sync) ease, border-color var(--color-sync) ease;
+  }
+  .mini-option-btn:active { transform: translateY(2px) scale(0.95); box-shadow: 0 1px 0 var(--btn-shadow); transition-duration: 0.14s; }
+  .theme-btn {
+    padding: 13px 12px; border-radius: 15px; font-size: 0.96rem; font-weight: 900; cursor: pointer;
+    border: 3px solid var(--calc-border); box-shadow: 0 3px 0 var(--btn-shadow); display: flex;
+    align-items: center; justify-content: center; gap: 6px; width: 100%;
+    background-color: var(--menu-btn-bg); color: var(--menu-text);
+    transition: transform 0.55s var(--ease-spring), box-shadow 0.5s var(--ease-pro), background-color var(--color-sync) ease, color var(--color-sync) ease, border-color var(--color-sync) ease;
+  }
+  .sound-btn, .display-menu-btn {
+    padding: 10px 9px; border-radius: 14px; font-size: 0.88rem; font-weight: 900; cursor: pointer;
+    border: 3px solid var(--calc-border); box-shadow: 0 3px 0 var(--btn-shadow); display: flex;
+    align-items: center; justify-content: center; gap: 5px;
+    background-color: var(--menu-btn-bg); color: var(--menu-text);
+    transition: transform 0.55s var(--ease-spring), box-shadow 0.5s var(--ease-pro), background-color var(--color-sync) ease, color var(--color-sync) ease, border-color var(--color-sync) ease;
+  }
+  .theme-btn:active, .sound-btn:active, .display-menu-btn:active { transform: translateY(2px) scale(0.95); box-shadow: 0 1px 0 var(--btn-shadow); transition-duration: 0.14s; }
+  .sound-btn.off { background-color: #ff4d4d; color: #fff; border-color: #cc0000; }
+
+  #custom-toast { position: fixed; bottom: calc(var(--safe-bottom) + 14px); left: 50%; transform: translateX(-50%) translateY(16px) scale(0.95); background: #111; color: #fff; padding: 10px 18px; border-radius: 22px; font-size: 0.9rem; font-weight: 800; opacity: 0; transition: opacity 0.45s var(--ease-pro), transform 0.65s var(--ease-spring); z-index: 2500; pointer-events: none; max-width: 92%; text-align: center; }
+  #custom-toast.show { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+
+  #aiScreen { background-color: var(--splash-bg); background-image: radial-gradient(var(--splash-dot) 1px, transparent 1px); background-size: 20px 20px; z-index: 500; color: var(--splash-text); }
+  #aiScreen > * { width: 100%; max-width: 760px; margin-left: auto; margin-right: auto; position: relative; z-index: 10; }
+  .ai-header { padding: calc(var(--safe-top) + 10px) 16px 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-shrink: 0; position: relative; z-index: 35; }
+  .ai-hero-title {
+    font-size: 1.45rem; font-weight: 900; line-height: 1.05; letter-spacing: -0.4px;
+    text-transform: uppercase; color: var(--splash-text); cursor: pointer;
+    display: inline-flex; align-items: center; gap: 6px;
+    background: transparent; border: none; padding: 4px 2px; border-radius: 10px;
+    box-shadow: none; position: relative; z-index: 40;
+    transition: transform 0.45s var(--ease-spring);
+  }
+  .ai-hero-title .ai-badge-box {
+    background: var(--formula-accent); color: var(--formula-badge-text);
+    padding: 2px 9px; border-radius: 10px; border: 2px solid var(--calc-border);
+    display: inline-block;
+    transition: background-color var(--color-sync) ease, color var(--color-sync) ease;
+  }
+  .ai-header-actions { display: flex; align-items: center; gap: 7px; position: relative; z-index: 40; }
+  .ai-new-chat-pill { padding: 7px 11px; border-radius: 999px; border: 2.5px solid var(--calc-border); background: var(--formula-accent); color: var(--formula-badge-text); font-size: 0.84rem; font-weight: 900; box-shadow: 0 3px 0 var(--calc-border); cursor: pointer; transition: transform 0.55s var(--ease-spring), box-shadow 0.5s var(--ease-pro), background-color var(--color-sync) ease; }
+  .key-input-group { display: flex; gap: 8px; margin-bottom: 8px; }
+  .key-input-group input { flex: 1; padding: 9px 11px; border-radius: 12px; border: 3px solid var(--calc-border); background: var(--chat-input-bg); color: var(--menu-text); font-size: 0.92rem; font-weight: 700; }
+  .key-input-group button.eye-toggle-btn { width: 42px; padding: 0; border-radius: 12px; font-size: 0.9rem; font-weight: 900; border: 3px solid var(--calc-border); background: var(--btn-bg); color: var(--btn-text); }
+  .key-input-group button.eye-toggle-btn svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
+  .key-input-group button:not(.eye-toggle-btn) { padding: 0 12px; border-radius: 12px; font-size: 0.9rem; font-weight: 900; border: 3px solid var(--calc-border); background: var(--btn-bg); color: var(--btn-text); }
+  .key-actions { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 8px; }
+  .key-actions button { padding: 10px 8px; border-radius: 12px; font-size: 0.84rem; font-weight: 900; border: 3px solid var(--calc-border); background: var(--menu-btn-bg); color: var(--menu-text); cursor: pointer; }
+  .key-actions button.danger { background: #ff4d4d; color: #fff; }
+  .big-delete-chat-btn { width: 100%; margin-top: 8px; padding: 12px 14px; border-radius: 14px; font-size: 0.95rem; font-weight: 900; border: 3px solid var(--calc-border); background: #ff4d4d; color: #fff; cursor: pointer; }
+  .chat-container { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 8px 16px 12px; display: flex; flex-direction: column; gap: 12px; }
+  .message { max-width: 85%; padding: 11px 14px; border-radius: 16px; font-size: 0.96rem; font-weight: 700; line-height: 1.38; word-wrap: break-word; border: 3px solid var(--calc-border); flex-shrink: 0; }
+  .message.ai .ai-text-body { white-space: pre-line; }
+  .message.ai.is-typing .ai-text-body::after {
+    content: '▍';
+    display: inline-block;
+    margin-left: 2px;
+    animation: typingCursorBlink 0.7s infinite;
+  }
+  .message img.chat-photo { display: block; max-width: 210px; max-height: 210px; border-radius: 11px; margin-bottom: 6px; border: 2px solid var(--calc-border); object-fit: cover; }
+  .message.user { align-self: flex-end; background: var(--chat-msg-user); color: var(--chat-msg-user-text); border-bottom-right-radius: 5px; box-shadow: 0 3px 0 var(--calc-border); }
+  .message.ai { align-self: flex-start; background: var(--formula-card-bg); color: var(--formula-card-text); border-bottom-left-radius: 5px; box-shadow: 0 3px 0 var(--formula-accent); }
+  .message.loading { align-self: flex-start; background: var(--chat-msg-ai); color: var(--chat-msg-ai-text); font-style: italic; }
+  .image-preview-bar { display: none; align-items: center; gap: 10px; margin: 0 16px 6px; padding: 7px 11px; background: var(--formula-card-bg); border: 3px solid var(--calc-border); border-radius: 14px; }
+  .image-preview-bar.active { display: flex; }
+  .image-preview-bar img { width: 42px; height: 42px; border-radius: 9px; object-fit: cover; border: 2px solid var(--calc-border); }
+  .image-preview-label { flex: 1; font-size: 0.85rem; font-weight: 900; color: var(--formula-card-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .image-preview-remove { width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--calc-border); background: #ff4d4d; color: #fff; font-size: 0.85rem; font-weight: 900; }
+  .chat-input-area { padding: 8px 16px calc(var(--safe-bottom) + 10px); display: flex; gap: 8px; align-items: center; flex-shrink: 0; }
+  .photo-pick-btn { width: 44px; height: 44px; padding: 0; border-radius: 13px; flex-shrink: 0; border: 3px solid var(--calc-border); background: var(--btn-bg); color: var(--btn-text); display: inline-flex; align-items: center; justify-content: center; transition: transform 0.45s var(--ease-spring); }
+  .photo-pick-btn svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .chat-input-area input[type="text"] {
+    flex: 1; min-width: 0; padding: 10px 13px; border-radius: 13px; border: 3px solid var(--calc-border);
+    background: var(--formula-card-bg); color: var(--formula-card-text); font-size: 0.96rem; font-weight: 700;
+    box-shadow: 0 3px 0 var(--formula-accent);
+    transition: background-color var(--color-sync) ease, color var(--color-sync) ease, transform 0.55s var(--ease-spring), box-shadow 0.5s var(--ease-pro);
+  }
+  .chat-input-area input[type="text"]:focus {
+    transform: translateY(-2px) scale(1.012);
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.2), 0 0 0 3px var(--formula-accent);
+  }
+  .chat-input-area button.send-btn { width: 44px; height: 44px; border-radius: 13px; flex-shrink: 0; border: 3px solid var(--calc-border); background: var(--formula-accent); color: var(--formula-badge-text); font-size: 1.1rem; transition: transform 0.45s var(--ease-spring), background-color var(--color-sync) ease; }
+</style>
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+  }
+</script>
+</head>
+<body>
+  <div id="panicZone" onclick="handlePanicCornerTap()"></div>
+
+  <div class="screen active" id="splashScreen">
+    <div class="splash-top-row pop-anim">
+      <div class="creator-tag">Создано @Z4VRORA <span class="version-faint">• V2</span></div>
+      <button type="button" class="splash-settings-btn" onclick="openSettingsScreen()">Настройки</button>
+    </div>
+    <div class="splash-hero-block pop-anim">
+      <div class="pre-title">CalcuKerri</div>
+      <div class="main-title">Добро<br>пожаловать в <span class="brand-hold-pill" id="brandHoldPill" onmousedown="startBrandHelpHold()" onmouseup="cancelBrandHelpHold()" onmouseleave="cancelBrandHelpHold()" ontouchstart="startBrandHelpHold(event)" ontouchend="cancelBrandHelpHold(event)" ontouchcancel="cancelBrandHelpHold(event)">CalcuKerri</span></div>
+      <div class="subtitle">Быстрый и удобный калькулятор для повседневных расчётов, учёбы и работы.</div>
+    </div>
+    <div class="center-dark-block pop-anim" onclick="openBrowserScreen('search')">
+      <div>Найти в интернете • Перевести текст</div>
+      <div class="center-dark-sub">Поисковик • Переводчик RU ↔ EN • Правила и глаголы 7–8 кл.</div>
+    </div>
+    <div class="bottom-action pop-anim">
+      <button class="start-btn" id="startWorkBtn" onmousedown="startWorkHold()" onmouseup="cancelWorkHold()" onmouseleave="cancelWorkHold()" ontouchstart="startWorkHold(event)" ontouchend="cancelWorkHold(event)">Начать работу</button>
+      <button type="button" class="how-it-works-btn" onclick="openAIScreen()">Искусственный интеллект</button>
+    </div>
+  </div>
+
+  <div class="screen" id="helpScreen">
+    <div class="page-top-bar pop-anim" data-pin-top="1">
+      <button type="button" class="tg-exit-pill" onclick="closeHelpScreen()">
+        <span>Выйти</span>
+        <span class="tg-exit-chevron"><svg viewBox="0 0 24 24"><polyline points="9 6 15 12 9 18"></polyline></svg></span>
+      </button>
+    </div>
+    <div class="help-left-sub pop-anim">Помощь</div>
+    <div class="formulas-hero-title pop-anim"><span>Справка и советы</span></div>
+    <div class="formulas-subtitle pop-anim">Как пользоваться, где настроить и на что зажимать</div>
+    <div class="formula-search-wrap pop-anim">
+      <input type="text" class="formula-search-input" id="helpSearchInput" placeholder="Поиск по справке (удержание, API, темы, чаты...)" oninput="renderHelpList(true)">
+      <button type="button" class="formula-search-clear" id="helpSearchClear" onclick="clearHelpSearch()">✕</button>
+    </div>
+    <div id="helpContainer"></div>
+  </div>
+
+  <div class="screen" id="browserScreen">
+    <div class="page-top-bar pop-anim" data-pin-top="1">
+      <button type="button" class="tg-exit-pill" onclick="closeBrowserScreen()">
+        <span>Выйти</span>
+        <span class="tg-exit-chevron"><svg viewBox="0 0 24 24"><polyline points="9 6 15 12 9 18"></polyline></svg></span>
+      </button>
+    </div>
+    <div class="formulas-hero-title pop-anim"><span id="hubHeroTitle">Поиск в интернете</span></div>
+    <div class="formulas-subtitle pop-anim" id="hubHeroSubtitle">Пиши слова — найду ответ и ссылки</div>
+
+    <div class="ios-segmented pop-anim" id="hubSegmentedControl">
+      <div class="ios-segment-thumb"></div>
+      <button type="button" class="ios-segment-btn active" id="segBtnSearch" onclick="switchHubTab('search')">Поиск</button>
+      <button type="button" class="ios-segment-btn" id="segBtnTranslate" onclick="switchHubTab('translate')">Переводчик</button>
+    </div>
+
+    <div class="hub-tab-panel active" id="hubTabSearch">
+      <div class="browser-url-row pop-anim">
+        <input type="text" class="browser-url-input" id="browserUrlInput" placeholder="Напиши запрос словами..." onkeypress="handleBrowserInputKey(event)">
+        <button type="button" class="browser-go-btn" onclick="navigateBrowserInput()">Найти</button>
+      </div>
+      <div class="browser-quick-row pop-anim">
+        <button type="button" class="browser-quick-btn" onclick="runWordSearch('физика 8 класс закон ома')">Закон Ома</button>
+        <button type="button" class="browser-quick-btn" onclick="runWordSearch('алгебра квадратное уравнение')">Квадратные ур.</button>
+        <button type="button" class="browser-quick-btn" onclick="openExternalSearch('duckduckgo')">DuckDuckGo ↗</button>
+        <button type="button" class="browser-quick-btn" onclick="openAIScreen()">Спросить AI</button>
+      </div>
+      <div class="formula-subject-card pop-anim" id="searchResultsCard">
+        <div class="formula-subject-title" id="searchResultsTitle">Результаты поиска</div>
+        <div id="searchResultsList" class="formula-empty">Введи слова в строку выше и нажми «Найти»</div>
+      </div>
+      <div class="formula-subject-card pop-anim">
+        <div class="formula-subject-title">Поиск по фото</div>
+        <input type="file" id="browserPhotoInput" accept="image/*" style="display:none;" onchange="handleBrowserPhotoSelected(event)">
+        <div class="photo-search-actions">
+          <button type="button" class="photo-search-btn" onclick="triggerBrowserPhotoPicker()">Выбрать фото</button>
+          <button type="button" class="photo-search-btn primary" onclick="analyzeBrowserPhoto()">Найти через AI</button>
+        </div>
+        <div class="photo-search-preview" id="browserPhotoPreview">
+          <img id="browserPhotoThumb" src="" alt="Фото для поиска">
+          <span class="image-preview-label" id="browserPhotoName">Фото выбрано</span>
+          <button type="button" class="image-preview-remove" onclick="clearBrowserPhoto()">✕</button>
+        </div>
+        <div class="photo-search-result" id="browserPhotoResult"></div>
+      </div>
+    </div>
+
+    <div class="hub-tab-panel" id="hubTabTranslate">
+      <div class="translate-main-card pop-anim">
+        <div class="tr-pane-header">
+          <div class="tr-lang-label"><span id="trSourceLangName">Русский</span> <span class="tr-lang-tag" id="trSourceLangCode">RU</span></div>
+          <div class="tr-pane-actions">
+            <button type="button" class="tr-mini-btn" onclick="clearTranslationBox()">Очистить</button>
+          </div>
+        </div>
+        <textarea class="tr-source-textarea" id="trSourceInput" rows="2" placeholder="Введите текст" oninput="handleTranslateInput()"></textarea>
+
+        <div class="tr-divider-row">
+          <div class="tr-divider-line"></div>
+          <button type="button" class="tr-swap-btn" id="trSwapBtn" onclick="swapTranslateDirection()" aria-label="Поменять языки">
+            <svg viewBox="0 0 24 24"><path d="M7 4v16"></path><path d="M3 8l4-4 4 4"></path><path d="M17 20V4"></path><path d="M21 16l-4 4-4-4"></path></svg>
+          </button>
+        </div>
+
+        <div class="tr-pane-header">
+          <div class="tr-lang-label target-accent"><span id="trTargetLangName">Английский</span> <span class="tr-lang-tag" id="trTargetLangCode">EN</span></div>
+          <div class="tr-pane-actions">
+            <button type="button" class="tr-mini-btn" onclick="copyTranslatedText()">Копировать</button>
+          </div>
+        </div>
+        <div class="tr-result-box is-placeholder" id="trResultBox">Enter text</div>
+
+        <div class="tr-bottom-bar">
+          <span class="tr-status-text" id="trStatusText">Только RU ↔ EN</span>
+          <button type="button" class="tr-go-btn" onclick="runFastTranslation(true)">Перевести</button>
+        </div>
+      </div>
+
+      <div class="grade-selector pop-anim">
+        <button type="button" class="grade-btn active" id="eng-cat-all" onclick="selectEnglishCategory('all')">Все</button>
+        <button type="button" class="grade-btn" id="eng-cat-tenses" onclick="selectEnglishCategory('tenses')">Времена</button>
+        <button type="button" class="grade-btn" id="eng-cat-verbs" onclick="selectEnglishCategory('verbs')">Глаголы</button>
+        <button type="button" class="grade-btn" id="eng-cat-rules" onclick="selectEnglishCategory('rules')">Правила</button>
+      </div>
+      <div class="formula-search-wrap pop-anim">
+        <input type="text" class="formula-search-input" id="engSearchInput" placeholder="Поиск времён, правил, неправильных глаголов (7–8 кл.)..." oninput="renderEnglishKnowledge(true)">
+        <button type="button" class="formula-search-clear" id="engSearchClear" onclick="clearEnglishSearch()">✕</button>
+      </div>
+      <div id="englishKnowledgeContainer"></div>
+    </div>
+  </div>
+
+  <div class="screen" id="settingsScreen">
+    <div class="page-top-bar pop-anim" data-pin-top="1">
+      <button type="button" class="tg-exit-pill" onclick="closeSettingsScreen()">
+        <span>Выйти</span>
+        <span class="tg-exit-chevron"><svg viewBox="0 0 24 24"><polyline points="9 6 15 12 9 18"></polyline></svg></span>
+      </button>
+    </div>
+    <div class="formulas-hero-title pop-anim"><span>Настройки</span></div>
+    <div class="formulas-subtitle pop-anim">Внешний вид, шрифт, звук и API</div>
+
+    <div class="formula-subject-card pop-anim" id="moodCard">
+      <div class="formula-subject-title">Настроение кота</div>
+      <div class="mood-grid">
+        <div class="mini-option-btn selected" id="mood-normal" onclick="selectMood('normal')">Обычный</div>
+        <div class="mini-option-btn" id="mood-open" onclick="selectMood('cat-eyes-open')">Глаза</div>
+        <div class="mini-option-btn" id="mood-surprised" onclick="selectMood('cat-surprised')">Удивлён</div>
+        <div class="mini-option-btn" id="mood-angry" onclick="selectMood('cat-angry')">Злой</div>
+      </div>
+      <div class="mood-disabled-note" id="moodDisabledNote" style="display:none;">Не поддерживается на обычном калькуляторе</div>
+    </div>
+
+    <div class="formula-subject-card pop-anim">
+      <div class="formula-subject-title">Режим калькулятора</div>
+      <div class="mood-grid">
+        <div class="mini-option-btn" id="calc-mode-plain" onclick="setCalcStyleMode('plain')">Обычный калькулятор</div>
+        <div class="mini-option-btn selected" id="calc-mode-cat" onclick="setCalcStyleMode('cat')">Кошачий калькулятор</div>
+      </div>
+      <div class="mood-disabled-note" id="calcFractionsDisabledNote" style="display:none;">Не поддерживает режим дробей</div>
+    </div>
+
+    <div class="formula-subject-card pop-anim">
+      <div class="formula-subject-title">Шрифт приложения</div>
+      <div class="font-grid">
+        <div class="mini-option-btn selected" id="font-mono" onclick="setDisplayFont('mono')">Mono</div>
+        <div class="mini-option-btn" id="font-rounded" onclick="setDisplayFont('rounded')">Округлый</div>
+      </div>
+      <div class="big-font-bold-btn" id="font-bold" onclick="setDisplayFont('bold')">Bold</div>
+    </div>
+    <div class="formula-subject-card pop-anim">
+      <div class="formula-subject-title">Выбор темы</div>
+      <div class="theme-options">
+        <div class="theme-btn" id="theme-btn-white" onclick="setTheme('white')">Нежный котик</div>
+        <div class="theme-btn" id="theme-btn-midnight" onclick="setTheme('midnight')">Полночный дым</div>
+      </div>
+    </div>
+    <div class="formula-subject-card pop-anim">
+      <div class="formula-subject-title">Настройки звука</div>
+      <div class="sound-options">
+        <div class="sound-btn" id="soundToggleBtn" onclick="toggleSound()">Выключить звук</div>
+      </div>
+    </div>
+    <div class="formula-subject-card pop-anim">
+      <div class="formula-subject-title">Режим для ПК</div>
+      <div class="sound-options">
+        <div class="display-menu-btn" id="pcModeToggleBtn" onclick="togglePcMode()">Режим для ПК: ВЫКЛ</div>
+      </div>
+    </div>
+    <div class="formula-subject-card pop-anim" id="settingsApiSection">
+      <div class="formula-subject-title">API ключ и модель</div>
+      <div class="key-input-group">
+        <input type="password" id="apiKeyInput" placeholder="OpenRouter API Key">
+        <button type="button" class="eye-toggle-btn" onclick="togglePasswordVisibility()" id="togglePassBtn" aria-label="Показать или скрыть ключ"></button>
+      </div>
+      <div class="key-input-group"><input type="text" id="modelIdInput" placeholder="Модель (по умолч. openrouter/free)"><button type="button" onclick="saveModelId()">OK</button></div>
+      <div class="key-actions"><button type="button" onclick="saveApiKey()">Сохранить ключ</button><button type="button" class="danger" onclick="deleteApiKey()">Удалить ключ</button></div>
+    </div>
+  </div>
+
+  <div class="screen" id="formulasScreen">
+    <div class="page-top-bar pop-anim" data-pin-top="1">
+      <button type="button" class="tg-exit-pill" onclick="playClick(); switchScreen('splashScreen');">
+        <span>Выйти</span>
+        <span class="tg-exit-chevron"><svg viewBox="0 0 24 24"><polyline points="9 6 15 12 9 18"></polyline></svg></span>
+      </button>
+    </div>
+    <div class="formulas-hero-title pop-anim"><span>Формулы</span></div>
+    <div class="formulas-subtitle pop-anim">6–8 класс • все основные предметы</div>
+    <div class="grade-selector pop-anim">
+      <button type="button" class="grade-btn active" id="grade-all" onclick="selectGrade('all')">Все</button>
+      <button type="button" class="grade-btn" id="grade-6" onclick="selectGrade('6')">6 класс</button>
+      <button type="button" class="grade-btn" id="grade-7" onclick="selectGrade('7')">7 класс</button>
+      <button type="button" class="grade-btn" id="grade-8" onclick="selectGrade('8')">8 класс</button>
+    </div>
+    <div class="formula-search-wrap pop-anim">
+      <input type="text" class="formula-search-input" id="formulaSearchInput" placeholder="Поиск формулы..." oninput="renderFormulasList(true)">
+      <button type="button" class="formula-search-clear" id="formulaSearchClear" onclick="clearFormulaSearch()">✕</button>
+    </div>
+    <div id="formulasContainer"></div>
+  </div>
+
+  <div class="screen" id="fractionsScreen">
+    <div class="page-top-bar pop-anim" data-pin-top="1">
+      <button type="button" class="tg-exit-pill" onclick="closeFractionsScreen()">
+        <span>Выйти</span>
+        <span class="tg-exit-chevron"><svg viewBox="0 0 24 24"><polyline points="9 6 15 12 9 18"></polyline></svg></span>
+      </button>
+    </div>
+    <div class="formulas-hero-title pop-anim"><span>Дроби</span></div>
+    <div class="formulas-subtitle pop-anim">Калькулятор для расчёта дробей</div>
+
+    <div class="formula-subject-card pop-anim">
+      <div class="frac-card-header">
+        <div class="formula-subject-title">Вид дроби</div>
+        <button type="button" class="frac-clear-red-btn" onclick="clearFractionsInputs()">Стереть</button>
+      </div>
+      <div class="frac-mode-row">
+        <div class="frac-mode-radio" id="fracModeSimple" onclick="setFractionMode('simple')">○ простые дроби</div>
+        <div class="frac-mode-radio active" id="fracModeMixed" onclick="setFractionMode('mixed')">● смешанные дроби</div>
+      </div>
+
+      <div class="frac-expr-board">
+        <div class="frac-block">
+          <div class="frac-block-title">Дробь 1</div>
+          <div class="frac-parts-row">
+            <input type="number" class="frac-whole-input" id="frac1Whole" placeholder="Цел" inputmode="numeric">
+            <div class="frac-stack">
+              <input type="number" class="frac-num-input" id="frac1Num" placeholder="Числ" inputmode="numeric">
+              <div class="frac-bar-line"></div>
+              <input type="number" class="frac-den-input" id="frac1Den" placeholder="Знам" inputmode="numeric">
+            </div>
+          </div>
+          <button type="button" class="frac-sign-btn" onclick="toggleFractionSign(1)">+/−</button>
+        </div>
+
+        <div class="frac-op-box">
+          <select class="frac-op-select" id="fracOpSelect" aria-label="Действие">
+            <option value="+">+</option>
+            <option value="-">−</option>
+            <option value="*">×</option>
+            <option value="/">÷</option>
+          </select>
+        </div>
+
+        <div class="frac-block">
+          <div class="frac-block-title">Дробь 2</div>
+          <div class="frac-parts-row">
+            <input type="number" class="frac-whole-input" id="frac2Whole" placeholder="Цел" inputmode="numeric">
+            <div class="frac-stack">
+              <input type="number" class="frac-num-input" id="frac2Num" placeholder="Числ" inputmode="numeric">
+              <div class="frac-bar-line"></div>
+              <input type="number" class="frac-den-input" id="frac2Den" placeholder="Знам" inputmode="numeric">
+            </div>
+          </div>
+          <button type="button" class="frac-sign-btn" onclick="toggleFractionSign(2)">+/−</button>
+        </div>
+      </div>
+
+      <button type="button" class="frac-calc-btn" onclick="calculateFractions()">Вычислить</button>
+      <div class="frac-result-box" id="fracResultBox">Введите значения и нажмите «Вычислить»</div>
+    </div>
+  </div>
+
+  <div class="screen" id="mainApp">
+    <div class="cat-calc-container" id="catCalc">
+      <div class="tail"></div>
+      <div class="side-paw paw-left"></div>
+      <div class="side-paw paw-right"></div>
+      <div class="bottom-paw left"></div>
+      <div class="bottom-paw right"></div>
+      <div class="body-frame">
+        <div class="plain-top-bar">
+          <button type="button" class="fractions-open-btn" onclick="openFractionsScreen()">
+            <span>Дроби</span>
+            <span class="fractions-open-chevron">÷</span>
+          </button>
+          <button type="button" class="tg-exit-pill" onclick="exitToSplash()">
+            <span>Выйти</span>
+            <span class="tg-exit-chevron"><svg viewBox="0 0 24 24"><polyline points="9 6 15 12 9 18"></polyline></svg></span>
+          </button>
+        </div>
+        <div class="head" onclick="catMeow()">
+          <button type="button" class="forehead-exit-btn" onclick="event.stopPropagation(); exitToSplash();">Выйти</button>
+          <div class="ear left"></div>
+          <div class="ear right"></div>
+          <div class="muzzle">
+            <div class="whiskers"><div class="left"><span></span><span></span></div><div class="right"><span></span><span></span></div></div>
+            <div class="eyes-container">
+              <div class="eye-wrapper"><div class="eye-closed"></div><div class="eye-open"></div></div>
+              <div class="eye-wrapper"><div class="eye-closed"></div><div class="eye-open"></div></div>
+            </div>
+            <div class="cheeks"><div class="cheek"></div><div class="cheek"></div></div>
+            <div class="nose-mouth"><div class="nose"></div><div class="mouth-line"><span></span><span></span></div></div>
+          </div>
+        </div>
+        <div class="display" id="display" onmousedown="startDisplayHold()" onmouseup="cancelDisplayHold()" onmouseleave="cancelDisplayHold()" ontouchstart="startDisplayHold(event)" ontouchend="cancelDisplayHold(event)"><span class="display-value" id="displayValue">0</span></div>
+        <div class="keys">
+          <button id="btn-clear" onmousedown="startClearHold()" onmouseup="cancelClearHold()" onmouseleave="cancelClearHold()" ontouchstart="startClearHold(event)" ontouchend="cancelClearHold(event)">C</button>
+          <button onclick="appendOperator('/')">÷</button>
+          <button onclick="toggleSign()">+/-</button>
+          <button onclick="appendRoot()">√</button>
+          <button onclick="appendNumber('7')">7</button><button onclick="appendNumber('8')">8</button><button onclick="appendNumber('9')">9</button><button onclick="appendOperator('*')">*</button>
+          <button onclick="appendNumber('4')">4</button><button onclick="appendNumber('5')">5</button><button onclick="appendNumber('6')">6</button><button onclick="appendOperator('-')">-</button>
+          <button onclick="appendNumber('1')">1</button><button onclick="appendNumber('2')">2</button><button onclick="appendNumber('3')">3</button><button onclick="appendOperator('+')">+</button>
+          <button onclick="appendNumber('0')">0</button><button onclick="appendNumber('.')">.</button><button class="btn-eq" id="btn-eq" onclick="calculate(true)">=</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="screen" id="aiScreen">
+    <div class="ai-header pop-anim" data-pin-top="1">
+      <button type="button" class="ai-hero-title" id="aiChatsTrigger" onclick="openAISecretMenu()"><span class="ai-badge-box">AI</span><span>ЧАТ</span></button>
+      <div class="ai-header-actions">
+        <button type="button" class="ai-new-chat-pill" onclick="createNewChat()">+ Чат</button>
+        <button type="button" class="tg-exit-pill" onclick="closeAIScreen()">
+          <span>Выйти</span>
+          <span class="tg-exit-chevron"><svg viewBox="0 0 24 24"><polyline points="9 6 15 12 9 18"></polyline></svg></span>
+        </button>
+      </div>
+    </div>
+    <div class="chat-container" id="chatContainer"></div>
+    <div class="image-preview-bar" id="imagePreviewBar">
+      <img id="imagePreviewThumb" src="" alt="Превью фото">
+      <span class="image-preview-label" id="imagePreviewName">Фото прикреплено</span>
+      <button type="button" class="image-preview-remove" onclick="clearPendingPhoto()">✕</button>
+    </div>
+    <div class="chat-input-area pop-anim" data-pin-bottom="1">
+      <input type="file" id="photoFileInput" accept="image/*" style="display:none;" onchange="handlePhotoSelected(event)">
+      <button type="button" class="photo-pick-btn" onclick="triggerPhotoPicker()" aria-label="Прикрепить фото"><svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg></button>
+      <input type="text" id="chatInput" placeholder="Спроси или прикрепи фото..." onkeypress="handleKeyPress(event)">
+      <button type="button" class="send-btn" onclick="sendMessage()">➤</button>
+    </div>
+  </div>
+
+  <div class="menu-overlay" id="aiSecretMenu" onclick="if(event.target===this) closeMenu('aiSecretMenu')">
+    <div class="menu-content chats-manager-modal">
+      <div class="close-btn" onclick="closeMenu('aiSecretMenu')">X</div>
+      <div class="menu-title">Управление чатами</div>
+      <div class="chats-summary-bar" id="chatsSummaryBar">Всего чатов: 1 • Сообщений: 0</div>
+      <input type="text" class="chat-filter-input" id="chatFilterInput" placeholder="Найти чат по названию или тексту..." oninput="renderAIChatsList()">
+      <div class="menu-section">
+        <div class="history-list" id="aiChatsList"></div>
+        <div class="key-actions">
+          <button type="button" onclick="createNewChat(true)">+ Создать чат</button>
+          <button type="button" onclick="duplicateCurrentChat()">Дублировать</button>
+          <button type="button" onclick="clearCurrentChat()">Очистить текущий</button>
+          <button type="button" onclick="clearAllChats()">Очистить все</button>
+        </div>
+        <button type="button" class="big-delete-chat-btn" onclick="deleteCurrentChat()">Удалить выбранный чат</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="menu-overlay" id="historyMenu" onclick="if(event.target===this) closeMenu('historyMenu')">
+    <div class="menu-content">
+      <div class="close-btn" onclick="closeMenu('historyMenu')">X</div>
+      <div class="menu-title">История</div>
+      <div class="history-list" id="historyList"></div>
+      <div class="sound-options"><div class="display-menu-btn" onclick="clearCalcHistory()">Очистить историю</div></div>
+    </div>
+  </div>
+
+  <div class="menu-overlay" id="displayMenu" onclick="if(event.target===this) closeMenu('displayMenu')">
+    <div class="menu-content">
+      <div class="close-btn" onclick="closeMenu('displayMenu')">X</div>
+      <div class="menu-title">Текст</div>
+      <div class="display-menu-options">
+        <div class="display-menu-btn" onclick="pasteFromClipboard()">Вставить</div>
+        <div class="display-menu-btn" onclick="copyToClipboard()">Скопировать</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="custom-toast"></div>
+
+<script>
+  const PENCIL_SVG = `<svg viewBox="0 0 24 24"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>`;
+  const EYE_OPEN_SVG = `<svg viewBox="0 0 24 24"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"></path><circle cx="12" cy="12" r="3"></circle></svg>`;
+  const EYE_CLOSED_SVG = `<svg viewBox="0 0 24 24"><path d="M17.94 17.94A10.94 10.94 0 0 1 12 19c-7 0-11-7-11-7a21.77 21.77 0 0 1 5.06-5.94"></path><path d="M9.9 4.24A9.12 9.12 0 0 1 12 5c7 0 11 7 11 7a21.8 21.8 0 0 1-3.17 4.46"></path><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>`;
+  const API_URL = 'https://openrouter.ai/api/v1/chat/completions';
+  const DEFAULT_MODEL_ID = 'openrouter/free';
+  const STORAGE_KEYS = {
+    THEME: 'calcukerri_theme_v1', SOUND: 'calcukerri_sound_v1', FONT: 'calcukerri_font_v1',
+    MOOD: 'calcukerri_mood_v1', CALC_STYLE: 'calcukerri_calc_style_v1', PC_MODE: 'calcukerri_pc_mode_v1',
+    CHATS: 'calcukerri_ai_chats_v1', ACTIVE_CHAT: 'calcukerri_ai_active_chat_v1',
+    API_KEY: 'openrouter_api_key', MODEL_ID: 'calcukerri_model_id_v1', HISTORY: 'calcukerri_calc_history_v1'
+  };
+
+  let lastSearchQuery = '', pendingBrowserPhoto = null, pendingBrowserPhotoName = '';
+  let activeHubTab = 'search', hubTabSwitchTimer = null, replaceContainerTimer = null;
+  let trSourceLang = 'ru', trTargetLang = 'en', trDebounceTimer = null, trLastTranslated = '', trRequestSeq = 0;
+  let selectedEngCat = 'all', fractionMode = 'mixed';
+  let selectedGrade = 'all', calcHistory = [], aiChats = [], activeChatId = null, editingChatId = null;
+  let activeMood = 'normal', calcStyleMode = 'cat', isPcMode = false, catMoodTimeout = null, isSoundOn = true;
+  let currentInput = '0', shouldResetDisplay = false;
+  let panicCornerTapCount = 0, panicCornerTimer = null, workHoldTimer = null, workHoldTriggered = false, workHoldProcessed = false;
+  let brandHelpTimer = null, brandHelpTriggered = false, screenTransitionTimer = null;
+  let pendingPhotoDataUrl = null, pendingPhotoName = '';
+  let clearHoldTimeout, isClearHolding = false, isClearProcessed = false, dispHoldTimeout, lastDisplayTapTime = 0, toastTimer = null;
+  const menuCloseTimers = {};
+
+  const displayEl = document.getElementById('display');
+  const displayValueEl = document.getElementById('displayValue');
+  const chatContainer = document.getElementById('chatContainer');
+
+  const ENGLISH_KNOWLEDGE_DB = [
+    { cat: 'tenses', subject: 'Времена английского (7–8 класс)', title: 'Present Simple (Настоящее простое)', desc: 'Регулярные действия, факты, расписания. Схема: V / V+s (he/she/it). Вопрос/отрицание: do / does + V1. Маркеры: usually, always, every day.' },
+    { cat: 'tenses', subject: 'Времена английского (7–8 класс)', title: 'Present Continuous (Настоящее длительное)', desc: 'Действие прямо сейчас или в ближайшем будущем. Схема: am / is / are + V-ing. Маркеры: now, at the moment, Look!' },
+    { cat: 'tenses', subject: 'Времена английского (7–8 класс)', title: 'Present Perfect (Настоящее совершённое)', desc: 'Результат к настоящему моменту или жизненный опыт. Схема: have / has + V3 (Ved). Маркеры: already, just, yet, ever, never, since, for.' },
+    { cat: 'tenses', subject: 'Времена английского (7–8 класс)', title: 'Present Perfect Continuous', desc: 'Действие началось в прошлом и всё ещё длится. Схема: have / has been + V-ing. Маркеры: for 2 hours, since morning.' },
+    { cat: 'tenses', subject: 'Времена английского (7–8 класс)', title: 'Past Simple (Прошедшее простое)', desc: 'Завершённое действие в прошлом. Схема: V2 (Ved). Вопрос/отрицание: did + V1. Маркеры: yesterday, last week, ago, in 2020.' },
+    { cat: 'tenses', subject: 'Времена английского (7–8 класс)', title: 'Past Continuous (Прошедшее длительное)', desc: 'Длительное действие в конкретный момент прошлого. Схема: was / were + V-ing. Маркеры: at 5 pm yesterday, while, when.' },
+    { cat: 'tenses', subject: 'Времена английского (7–8 класс)', title: 'Past Perfect (Предпрошедшее)', desc: 'Действие завершилось до другого действия в прошлом. Схема: had + V3 (Ved). Маркеры: by 6 o’clock, before, after.' },
+    { cat: 'tenses', subject: 'Времена английского (7–8 класс)', title: 'Future Simple & be going to', desc: 'will + V1 — спонтанные решения, обещания, прогнозы. am/is/are going to + V1 — заранее спланированные намерения.' },
+
+    { cat: 'verbs', subject: 'Неправильные глаголы (7–8 класс)', title: 'be — was/were — been', desc: 'быть, находиться' },
+    { cat: 'verbs', subject: 'Неправильные глаголы (7–8 класс)', title: 'become — became — become', desc: 'становиться' },
+    { cat: 'verbs', subject: 'Неправильные глаголы (7–8 класс)', title: 'begin — began — begun', desc: 'начинать(ся)' },
+    { cat: 'verbs', subject: 'Неправильные глаголы (7–8 класс)', title: 'break — broke — broken', desc: 'ломать, разбивать' },
+    { cat: 'verbs', subject: 'Неправильные глаголы (7–8 класс)', title: 'bring — brought — brought', desc: 'приносить' },
+    { cat: 'verbs', subject: 'Неправильные глаголы (7–8 класс)', title: 'build — built — built', desc: 'строить' },
+    { cat: 'verbs', subject: 'Неправильные глаголы (7–8 класс)', title: 'buy — bought — bought', desc: 'покупать' },
+    { cat: 'verbs', subject: 'Неправильные глаголы (7–8 класс)', title: 'catch — caught — caught', desc: 'ловить, поймать' },
+    { cat: 'verbs', subject: 'Неправильные глаголы (7–8 класс)', title: 'choose — chose — chosen', desc: 'выбирать' },
+    { cat: 'verbs', subject: 'Неправильные глаголы (7–8 класс)', title: 'come — came — come', desc: 'приходить' },
+    { cat: 'verbs', subject: 'Неправильные глаголы (7–8 класс)', title: 'do — did — done', desc: 'делать' },
+    { cat: 'verbs', subject: 'Неправильные глаголы (7–8 класс)', title: 'drink — drank — drunk', desc: 'пить' },
+    { cat: 'verbs', subject: 'Неправильные глаголы (7–8 класс)', title: 'drive — drove — driven', desc: 'водить машину' },
+    { cat: 'verbs', subject: 'Неправильные глаголы (7–8 класс)', title: 'eat — ate — eaten', desc: 'есть, кушать' },
+    { cat: 'verbs', subject: 'Неправильные глаголы (7–8 класс)', title: 'fall — fell — fallen', desc: 'падать' },
+    { cat: 'verbs', subject: 'Неправильные глаголы (7–8 класс)', title: 'feel — felt — felt', desc: 'чувствовать' },
+    { cat: 'verbs', subject: 'Неправильные глаголы (7–8 класс)', title: 'find — found — found', desc: 'находить' },
+    { cat: 'verbs', subject: 'Неправильные глаголы (7–8 класс)', title: 'fly — flew — flown', desc: 'летать' },
+    { cat: 'verbs', subject: 'Неправильные глаголы (7–8 класс)', title: 'forget — forgot — forgotten', desc: 'забывать' },
+    { cat: 'verbs', subject: 'Неправильные глаголы (7–8 класс)', title: 'get — got — got (gotten)', desc: 'получать, добираться' },
+    { cat: 'verbs', subject: 'Неправильные глаголы (7–8 класс)', title: 'give — gave — given', desc: 'давать' },
+    { cat: 'verbs', subject: 'Неправильные глаголы (7–8 класс)', title: 'go — went — gone', desc: 'идти, ехать' },
+    { cat: 'verbs', subject: 'Неправильные глаголы (7–8 класс)', title: 'have — had — had', desc: 'иметь' },
+    { cat: 'verbs', subject: 'Неправильные глаголы (7–8 класс)', title: 'hear — heard — heard', desc: 'слышать' },
+    { cat: 'verbs', subject: 'Неправильные глаголы (7–8 класс)', title: 'keep — kept — kept', desc: 'хранить, держать' },
+    { cat: 'verbs', subject: 'Неправильные глаголы (7–8 класс)', title: 'know — knew — known', desc: 'знать' },
+    { cat: 'verbs', subject: 'Неправильные глаголы (7–8 класс)', title: 'leave — left — left', desc: 'уезжать, оставлять' },
+    { cat: 'verbs', subject: 'Неправильные глаголы (7–8 класс)', title: 'lose — lost — lost', desc: 'терять, проигрывать' },
+    { cat: 'verbs', subject: 'Неправильные глаголы (7–8 класс)', title: 'make — made — made', desc: 'делать, создавать' },
+    { cat: 'verbs', subject: 'Неправильные глаголы (7–8 класс)', title: 'meet — met — met', desc: 'встречать(ся)' },
+    { cat: 'verbs', subject: 'Неправильные глаголы (7–8 класс)', title: 'pay — paid — paid', desc: 'платить' },
+    { cat: 'verbs', subject: 'Неправильные глаголы (7–8 класс)', title: 'put — put — put', desc: 'класть, ставить' },
+    { cat: 'verbs', subject: 'Неправильные глаголы (7–8 класс)', title: 'read — read [red] — read [red]', desc: 'читать' },
+    { cat: 'verbs', subject: 'Неправильные глаголы (7–8 класс)', title: 'run — ran — run', desc: 'бегать' },
+    { cat: 'verbs', subject: 'Неправильные глаголы (7–8 класс)', title: 'say — said — said', desc: 'сказать' },
+    { cat: 'verbs', subject: 'Неправильные глаголы (7–8 класс)', title: 'see — saw — seen', desc: 'видеть' },
+    { cat: 'verbs', subject: 'Неправильные глаголы (7–8 класс)', title: 'send — sent — sent', desc: 'отправлять' },
+    { cat: 'verbs', subject: 'Неправильные глаголы (7–8 класс)', title: 'speak — spoke — spoken', desc: 'говорить' },
+    { cat: 'verbs', subject: 'Неправильные глаголы (7–8 класс)', title: 'spend — spent — spent', desc: 'тратить, проводить время' },
+    { cat: 'verbs', subject: 'Неправильные глаголы (7–8 класс)', title: 'take — took — taken', desc: 'брать, взять' },
+    { cat: 'verbs', subject: 'Неправильные глаголы (7–8 класс)', title: 'teach — taught — taught', desc: 'учить, обучать' },
+    { cat: 'verbs', subject: 'Неправильные глаголы (7–8 класс)', title: 'tell — told — told', desc: 'рассказывать, сказать' },
+    { cat: 'verbs', subject: 'Неправильные глаголы (7–8 класс)', title: 'think — thought — thought', desc: 'думать' },
+    { cat: 'verbs', subject: 'Неправильные глаголы (7–8 класс)', title: 'understand — understood — understood', desc: 'понимать' },
+    { cat: 'verbs', subject: 'Неправильные глаголы (7–8 класс)', title: 'win — won — won', desc: 'побеждать, выигрывать' },
+    { cat: 'verbs', subject: 'Неправильные глаголы (7–8 класс)', title: 'write — wrote — written', desc: 'писать' },
+
+    { cat: 'rules', subject: 'Правила и конструкции (7–8 класс)', title: 'Passive Voice (Страдательный залог)', desc: 'Схема: to be (в нужном времени) + V3. Пример: The book was written in 2020. Исполнитель вводится через by.' },
+    { cat: 'rules', subject: 'Правила и конструкции (7–8 класс)', title: 'Conditionals 0 & 1 (Условные предложения)', desc: 'Zero (факты): If + Present Simple, Present Simple. First (реальное будущее): If + Present Simple, will + V1.' },
+    { cat: 'rules', subject: 'Правила и конструкции (7–8 класс)', title: 'Conditional 2 (Нереальное настоящее)', desc: 'Схема: If + Past Simple (were), would + V1. Пример: If I had more time, I would travel.' },
+    { cat: 'rules', subject: 'Правила и конструкции (7–8 класс)', title: 'Модальные глаголы (must / have to / should / can)', desc: 'must — личный долг/строгий запрет (mustn’t); have to — вынужденность; should — совет; can / could — умение и просьба.' },
+    { cat: 'rules', subject: 'Правила и конструкции (7–8 класс)', title: 'Степени сравнения прилагательных', desc: 'Короткие: -er / the -est (big → bigger → the biggest). Длинные: more / the most. Исключения: good–better–the best, bad–worse–the worst.' },
+    { cat: 'rules', subject: 'Правила и конструкции (7–8 класс)', title: 'Артикли a / an / the / нулевой', desc: 'a/an — впервые упоминаемый исчисляемый предмет в ед. ч.; the — конкретный/единственный в своём роде; без артикля — имена, страны (кроме the USA/UK), спорт.' },
+    { cat: 'rules', subject: 'Правила и конструкции (7–8 класс)', title: 'used to + V1 (Привычки в прошлом)', desc: 'Действие регулярно происходило в прошлом, но сейчас нет. Пример: I used to play football every day.' },
+    { cat: 'rules', subject: 'Правила и конструкции (7–8 класс)', title: 'Reported Speech (Косвенная речь — сдвиг времён)', desc: 'Present Simple → Past Simple; Present Continuous → Past Continuous; Past Simple / Present Perfect → Past Perfect; will → would.' }
+  ];
+
+  const HELP_ITEMS = [
+    { group: 'Удержания и быстрые жесты', title: 'Удержание «CalcuKerri» (3 сек)', desc: 'На главном экране зажми выделенную надпись CalcuKerri на 3 секунды — откроется экран «Помощь».' },
+    { group: 'Удержания и быстрые жесты', title: 'Удержание «Начать работу»', desc: 'Короткое нажатие открывает калькулятор, удержание (~0.55 сек) открывает справочник формул 6–8 класса.' },
+    { group: 'Удержания и быстрые жесты', title: 'Удержание кнопки «C» на калькуляторе', desc: 'Обычное нажатие сбрасывает ввод в 0, удержание открывает историю вычислений.' },
+    { group: 'Удержания и быстрые жесты', title: 'Дисплей калькулятора', desc: 'Двойной тап копирует число, долгое нажатие открывает меню копирования и вставки.' },
+    { group: 'Настройки и внешний вид', title: 'Калькулятор дробей', desc: 'В обычном калькуляторе нажми кнопку «Дроби» сверху для расчёта простых и смешанных дробей.' },
+    { group: 'Настройки и внешний вид', title: 'Режим калькулятора', desc: 'В Настройках можно выбрать «Обычный калькулятор» (без кота и элементов морды) или «Кошачий калькулятор».' },
+    { group: 'Настройки и внешний вид', title: 'API ключ и модель ИИ', desc: 'Ввод ключа OpenRouter и ID модели находится в самом низу раздела «Настройки».' },
+    { group: 'Настройки и внешний вид', title: 'Темы, шрифты, настроение кота и ПК-режим', desc: 'Всё настраивается в разделе «Настройки»: темы «Нежный котик» и «Полночный дым», 3 шрифта (Mono, Округлый, Bold), настроение кота, звук и режим для ПК.' },
+    { group: 'ИИ чат, переводчик и поиск', title: 'Переводчик RU ↔ EN и справочник 7–8 класс', desc: 'На главном экране открой «Найти в интернете • Перевести текст» и переключи верхний сегмент в «Переводчик».' },
+    { group: 'ИИ чат, переводчик и поиск', title: 'Управление чатами', desc: 'В экране ИИ нажми на плашку «AI ЧАТ», чтобы искать чаты, переименовывать, дублировать, очищать или удалять их.' }
+  ];
+
+  const FORMULAS_DB = [
+    { grade: '6', subject: 'Математика — 6 класс', label: 'Пропорция (основное свойство)', expr: 'a / b = c / d → a·d = b·c' },
+    { grade: '6', subject: 'Математика — 6 класс', label: 'Нахождение части от числа', expr: 'часть = число · дробь' },
+    { grade: '6', subject: 'Математика — 6 класс', label: 'Нахождение числа по его части', expr: 'число = часть / дробь' },
+    { grade: '6', subject: 'Математика — 6 класс', label: 'Процент от числа', expr: 'p% от A = A · (p / 100)' },
+    { grade: '6', subject: 'Математика — 6 класс', label: 'Число по его проценту', expr: 'A = B · (100 / p)' },
+    { grade: '6', subject: 'Математика — 6 класс', label: 'Процентное отношение двух чисел', expr: '(A / B) · 100%' },
+    { grade: '6', subject: 'Математика — 6 класс', label: 'Масштаб', expr: 'M = длина на карте / длина на местности' },
+    { grade: '6', subject: 'Математика — 6 класс', label: 'Длина окружности через радиус', expr: 'C = 2πr' },
+    { grade: '6', subject: 'Математика — 6 класс', label: 'Длина окружности через диаметр', expr: 'C = πd  (d = 2r)' },
+    { grade: '6', subject: 'Математика — 6 класс', label: 'Площадь круга', expr: 'S = πr²' },
+    { grade: '6', subject: 'Математика — 6 класс', label: 'Среднее арифметическое', expr: 'x̄ = (x₁ + x₂ + … + xₙ) / n' },
+    { grade: '6', subject: 'Математика — 6 класс', label: 'Модуль числа', expr: '|a| = a (при a ≥ 0),  −a (при a < 0)' },
+
+    { grade: '7', subject: 'Алгебра — 7 класс', label: 'Произведение степеней', expr: 'aᵐ · aⁿ = aᵐ⁺ⁿ' },
+    { grade: '7', subject: 'Алгебра — 7 класс', label: 'Частное степеней', expr: 'aᵐ / aⁿ = aᵐ⁻ⁿ  (a ≠ 0)' },
+    { grade: '7', subject: 'Алгебра — 7 класс', label: 'Степень степени', expr: '(aᵐ)ⁿ = aᵐ·ⁿ' },
+    { grade: '7', subject: 'Алгебра — 7 класс', label: 'Степень произведения', expr: '(a·b)ⁿ = aⁿ · bⁿ' },
+    { grade: '7', subject: 'Алгебра — 7 класс', label: 'Степень частного', expr: '(a / b)ⁿ = aⁿ / bⁿ  (b ≠ 0)' },
+    { grade: '7', subject: 'Алгебра — 7 класс', label: 'Нулевая степень', expr: 'a⁰ = 1  (a ≠ 0)' },
+    { grade: '7', subject: 'Алгебра — 7 класс', label: 'Квадрат суммы', expr: '(a + b)² = a² + 2ab + b²' },
+    { grade: '7', subject: 'Алгебра — 7 класс', label: 'Квадрат разности', expr: '(a − b)² = a² − 2ab + b²' },
+    { grade: '7', subject: 'Алгебра — 7 класс', label: 'Разность квадратов', expr: 'a² − b² = (a − b)(a + b)' },
+    { grade: '7', subject: 'Алгебра — 7 класс', label: 'Куб суммы', expr: '(a + b)³ = a³ + 3a²b + 3ab² + b³' },
+    { grade: '7', subject: 'Алгебра — 7 класс', label: 'Куб разности', expr: '(a − b)³ = a³ − 3a²b + 3ab² − b³' },
+    { grade: '7', subject: 'Алгебра — 7 класс', label: 'Сумма кубов', expr: 'a³ + b³ = (a + b)(a² − ab + b²)' },
+    { grade: '7', subject: 'Алгебра — 7 класс', label: 'Разность кубов', expr: 'a³ − b³ = (a − b)(a² + ab + b²)' },
+    { grade: '7', subject: 'Алгебра — 7 класс', label: 'Линейная функция', expr: 'y = kx + b' },
+
+    { grade: '7', subject: 'Геометрия — 7 класс', label: 'Сумма смежных углов', expr: '∠1 + ∠2 = 180°' },
+    { grade: '7', subject: 'Геометрия — 7 класс', label: 'Вертикальные углы', expr: '∠1 = ∠3,  ∠2 = ∠4' },
+    { grade: '7', subject: 'Геометрия — 7 класс', label: 'Сумма углов треугольника', expr: '∠A + ∠B + ∠C = 180°' },
+    { grade: '7', subject: 'Геометрия — 7 класс', label: 'Внешний угол треугольника', expr: '∠внеш = ∠1 + ∠2 (не смежных с ним)' },
+    { grade: '7', subject: 'Геометрия — 7 класс', label: 'Неравенство треугольника', expr: 'a < b + c' },
+    { grade: '7', subject: 'Геометрия — 7 класс', label: 'Периметр прямоугольника', expr: 'P = 2(a + b)' },
+    { grade: '7', subject: 'Геометрия — 7 класс', label: 'Периметр квадрата', expr: 'P = 4a' },
+
+    { grade: '7', subject: 'Физика — 7 класс', label: 'Путь при равномерном движении', expr: 'S = v · t' },
+    { grade: '7', subject: 'Физика — 7 класс', label: 'Скорость при равномерном движении', expr: 'v = S / t' },
+    { grade: '7', subject: 'Физика — 7 класс', label: 'Средняя скорость', expr: 'v_ср = S_общ / t_общ' },
+    { grade: '7', subject: 'Физика — 7 класс', label: 'Плотность вещества', expr: 'ρ = m / V' },
+    { grade: '7', subject: 'Физика — 7 класс', label: 'Масса через плотность и объём', expr: 'm = ρ · V' },
+    { grade: '7', subject: 'Физика — 7 класс', label: 'Объём через массу и плотность', expr: 'V = m / ρ' },
+    { grade: '7', subject: 'Физика — 7 класс', label: 'Сила тяжести', expr: 'F_тяж = m · g  (g ≈ 9,8 Н/кг)' },
+    { grade: '7', subject: 'Физика — 7 класс', label: 'Вес тела', expr: 'P = m · g' },
+    { grade: '7', subject: 'Физика — 7 класс', label: 'Сила упругости (закон Гука)', expr: 'F_упр = k · |Δl|' },
+    { grade: '7', subject: 'Физика — 7 класс', label: 'Давление твёрдого тела', expr: 'p = F / S' },
+    { grade: '7', subject: 'Физика — 7 класс', label: 'Гидростатическое давление', expr: 'p = ρ · g · h' },
+    { grade: '7', subject: 'Физика — 7 класс', label: 'Архимедова сила', expr: 'F_А = ρ_жидк · g · V_погр' },
+    { grade: '7', subject: 'Физика — 7 класс', label: 'Механическая работа', expr: 'A = F · S' },
+    { grade: '7', subject: 'Физика — 7 класс', label: 'Мощность', expr: 'N = A / t = F · v' },
+    { grade: '7', subject: 'Физика — 7 класс', label: 'КПД простого механизма', expr: 'η = (A_пол / A_затр) · 100%' },
+    { grade: '7', subject: 'Физика — 7 класс', label: 'Кинетическая энергия', expr: 'E_к = m·v² / 2' },
+    { grade: '7', subject: 'Физика — 7 класс', label: 'Потенциальная энергия (тяжести)', expr: 'E_п = m · g · h' },
+
+    { grade: '8', subject: 'Алгебра — 8 класс', label: 'Отрицательная степень', expr: 'a⁻ⁿ = 1 / aⁿ  (a ≠ 0)' },
+    { grade: '8', subject: 'Алгебра — 8 класс', label: 'Арифметический квадратный корень', expr: '(√a)² = a  (a ≥ 0)' },
+    { grade: '8', subject: 'Алгебра — 8 класс', label: 'Корень из произведения', expr: '√(a · b) = √a · √b  (a, b ≥ 0)' },
+    { grade: '8', subject: 'Алгебра — 8 класс', label: 'Корень из дроби', expr: '√(a / b) = √a / √b  (a ≥ 0, b > 0)' },
+    { grade: '8', subject: 'Алгебра — 8 класс', label: 'Корень из чётной степени', expr: '√(a²) = |a|' },
+    { grade: '8', subject: 'Алгебра — 8 класс', label: 'Дискриминант квадратного уравнения', expr: 'D = b² − 4ac' },
+    { grade: '8', subject: 'Алгебра — 8 класс', label: 'Корни квадратного уравнения', expr: 'x₁,₂ = (−b ± √D) / (2a)' },
+    { grade: '8', subject: 'Алгебра — 8 класс', label: 'Формула корней при чётном b (b = 2k)', expr: 'D₁ = k² − ac;  x₁,₂ = (−k ± √D₁) / a' },
+    { grade: '8', subject: 'Алгебра — 8 класс', label: 'Теорема Виета (x² + px + q = 0)', expr: 'x₁ + x₂ = −p;  x₁ · x₂ = q' },
+    { grade: '8', subject: 'Алгебра — 8 класс', label: 'Разложение квадратного трёхчлена', expr: 'ax² + bx + c = a(x − x₁)(x − x₂)' },
+    { grade: '8', subject: 'Алгебра — 8 класс', label: 'Обратная пропорциональность', expr: 'y = k / x  (k ≠ 0)' },
+
+    { grade: '8', subject: 'Геометрия — 8 класс', label: 'Теорема Пифагора', expr: 'c² = a² + b²' },
+    { grade: '8', subject: 'Геометрия — 8 класс', label: 'Сумма углов выпуклого n-угольника', expr: 'S_угл = 180° · (n − 2)' },
+    { grade: '8', subject: 'Геометрия — 8 класс', label: 'Площадь прямоугольника', expr: 'S = a · b' },
+    { grade: '8', subject: 'Геометрия — 8 класс', label: 'Площадь квадрата', expr: 'S = a²' },
+    { grade: '8', subject: 'Геометрия — 8 класс', label: 'Площадь параллелограмма', expr: 'S = a · h_a' },
+    { grade: '8', subject: 'Геометрия — 8 класс', label: 'Площадь треугольника', expr: 'S = ½ · a · h_a' },
+    { grade: '8', subject: 'Геометрия — 8 класс', label: 'Площадь прямоугольного треугольника', expr: 'S = ½ · a · b' },
+    { grade: '8', subject: 'Геометрия — 8 класс', label: 'Площадь ромба', expr: 'S = a · h = ½ · d₁ · d₂' },
+    { grade: '8', subject: 'Геометрия — 8 класс', label: 'Площадь трапеции', expr: 'S = ((a + b) / 2) · h' },
+    { grade: '8', subject: 'Геометрия — 8 класс', label: 'Средняя линия треугольника', expr: 'm = ½ · a' },
+    { grade: '8', subject: 'Геометрия — 8 класс', label: 'Средняя линия трапеции', expr: 'm = (a + b) / 2' },
+
+    { grade: '8', subject: 'Физика — 8 класс', label: 'Количество теплоты при нагревании / охлаждении', expr: 'Q = c · m · (t₂ − t₁) = c · m · Δt' },
+    { grade: '8', subject: 'Физика — 8 класс', label: 'Теплота сгорания топлива', expr: 'Q = q · m' },
+    { grade: '8', subject: 'Физика — 8 класс', label: 'Теплота плавления / кристаллизации', expr: 'Q = λ · m' },
+    { grade: '8', subject: 'Физика — 8 класс', label: 'Теплота парообразования / конденсации', expr: 'Q = L · m' },
+    { grade: '8', subject: 'Физика — 8 класс', label: 'Уравнение теплового баланса', expr: 'Q_отд + Q_пол = 0' },
+    { grade: '8', subject: 'Физика — 8 класс', label: 'КПД теплового двигателя', expr: 'η = ((Q₁ − Q₂) / Q₁) · 100%' },
+    { grade: '8', subject: 'Физика — 8 класс', label: 'Сила тока', expr: 'I = q / t' },
+    { grade: '8', subject: 'Физика — 8 класс', label: 'Напряжение', expr: 'U = A / q' },
+    { grade: '8', subject: 'Физика — 8 класс', label: 'Закон Ома для участка цепи', expr: 'I = U / R' },
+    { grade: '8', subject: 'Физика — 8 класс', label: 'Электрическое сопротивление проводника', expr: 'R = ρ · (l / S)' },
+    { grade: '8', subject: 'Физика — 8 класс', label: 'Последовательное соединение', expr: 'I = I₁ = I₂;  U = U₁ + U₂;  R = R₁ + R₂' },
+    { grade: '8', subject: 'Физика — 8 класс', label: 'Параллельное соединение', expr: 'U = U₁ = U₂;  I = I₁ + I₂;  1/R = 1/R₁ + 1/R₂' },
+    { grade: '8', subject: 'Физика — 8 класс', label: 'Работа электрического тока', expr: 'A = U · I · t' },
+    { grade: '8', subject: 'Физика — 8 класс', label: 'Мощность электрического тока', expr: 'P = U · I = I² · R = U² / R' },
+    { grade: '8', subject: 'Физика — 8 класс', label: 'Закон Джоуля — Ленца', expr: 'Q = I² · R · t' },
+    { grade: '8', subject: 'Физика — 8 класс', label: 'Оптическая сила линзы', expr: 'D = 1 / F' },
+    { grade: '8', subject: 'Физика — 8 класс', label: 'Формула тонкой линзы', expr: '1 / F = 1 / d + 1 / f' }
+  ];
+
+  function evalMathExpression(rawExpr) {
+    const clean = String(rawExpr || '').replace(/\s+/g, '');
+    if (!clean || !/^[0-9+\-*/().]+$/.test(clean)) {
+      throw new Error('Invalid expression');
+    }
+    const result = Function(`"use strict"; return (${clean});`)();
+    if (typeof result !== 'number' || !Number.isFinite(result) || Number.isNaN(result)) {
+      throw new Error('Non-finite result');
+    }
+    return result;
+  }
+
+  function gcdInt(a, b) {
+    let x = Math.abs(Math.trunc(a));
+    let y = Math.abs(Math.trunc(b));
+    while (y !== 0) {
+      const t = x % y;
+      x = y;
+      y = t;
+    }
+    return x || 1;
+  }
+
+  function openFractionsScreen() {
+    playClick();
+    switchScreen('fractionsScreen', true);
+  }
+  function closeFractionsScreen() {
+    playClick();
+    switchScreen('mainApp', true);
+  }
+  function clearFractionsInputs() {
+    playClick();
+    ['frac1Whole', 'frac1Num', 'frac1Den', 'frac2Whole', 'frac2Num', 'frac2Den'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.value = '';
+    });
+    const opSel = document.getElementById('fracOpSelect');
+    if (opSel) opSel.value = '+';
+    const out = document.getElementById('fracResultBox');
+    if (out) out.textContent = 'Введите значения и нажмите «Вычислить»';
+  }
+  function setFractionMode(mode) {
+    playClick();
+    fractionMode = mode === 'simple' ? 'simple' : 'mixed';
+    const isMixed = fractionMode === 'mixed';
+    document.getElementById('fracModeSimple')?.classList.toggle('active', !isMixed);
+    document.getElementById('fracModeSimple').textContent = (!isMixed ? '● ' : '○ ') + 'простые дроби';
+    document.getElementById('fracModeMixed')?.classList.toggle('active', isMixed);
+    document.getElementById('fracModeMixed').textContent = (isMixed ? '● ' : '○ ') + 'смешанные дроби';
+    ['frac1Whole', 'frac2Whole'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.classList.toggle('hidden', !isMixed);
+        if (!isMixed) el.value = '';
+      }
+    });
+  }
+  function toggleFractionSign(idx) {
+    playClick();
+    const wholeEl = document.getElementById(`frac${idx}Whole`);
+    const numEl = document.getElementById(`frac${idx}Num`);
+    const target = (fractionMode === 'mixed' && wholeEl && wholeEl.value.trim() !== '') ? wholeEl : numEl;
+    if (!target) return;
+    const raw = target.value.trim();
+    if (!raw || raw === '0') {
+      target.value = '-1';
+    } else if (raw.startsWith('-')) {
+      target.value = raw.slice(1);
+    } else {
+      target.value = '-' + raw;
+    }
+  }
+  function parseFractionInput(idx) {
+    const wholeRaw = fractionMode === 'mixed' ? (document.getElementById(`frac${idx}Whole`)?.value.trim() || '0') : '0';
+    const numRaw = document.getElementById(`frac${idx}Num`)?.value.trim() || '0';
+    const denRaw = document.getElementById(`frac${idx}Den`)?.value.trim() || '1';
+    const whole = Number(wholeRaw);
+    const num = Number(numRaw);
+    const den = Number(denRaw);
+    if (!Number.isFinite(whole) || !Number.isFinite(num) || !Number.isFinite(den) || !Number.isInteger(whole) || !Number.isInteger(num) || !Number.isInteger(den)) {
+      throw new Error('Введите целые числа');
+    }
+    if (den === 0) {
+      throw new Error('Знаменатель не может быть равен 0');
+    }
+    const sign = (whole < 0 || num < 0 || (whole === 0 && num < 0)) ? -1 : 1;
+    const absWhole = Math.abs(whole);
+    const absNum = Math.abs(num);
+    const absDen = Math.abs(den);
+    const totalNum = sign * (absWhole * absDen + absNum);
+    const totalDen = den < 0 ? -absDen : absDen;
+    return { num: totalNum, den: totalDen };
+  }
+  function calculateFractions() {
+    playClick();
+    const out = document.getElementById('fracResultBox');
+    if (!out) return;
+    try {
+      const f1 = parseFractionInput(1);
+      const f2 = parseFractionInput(2);
+      const op = document.getElementById('fracOpSelect')?.value || '+';
+      let resNum = 0;
+      let resDen = 1;
+
+      if (op === '+') {
+        resNum = f1.num * f2.den + f2.num * f1.den;
+        resDen = f1.den * f2.den;
+      } else if (op === '-') {
+        resNum = f1.num * f2.den - f2.num * f1.den;
+        resDen = f1.den * f2.den;
+      } else if (op === '*') {
+        resNum = f1.num * f2.num;
+        resDen = f1.den * f2.den;
+      } else if (op === '/') {
+        if (f2.num === 0) throw new Error('Деление на ноль невозможно');
+        resNum = f1.num * f2.den;
+        resDen = f1.den * f2.num;
+      }
+
+      if (resDen < 0) {
+        resNum = -resNum;
+        resDen = -resDen;
+      }
+      if (resNum === 0) {
+        out.textContent = 'Дробь: 0 • Десятичная: 0';
+        return;
+      }
+      const d = gcdInt(resNum, resDen);
+      const sNum = resNum / d;
+      const sDen = resDen / d;
+      const dec = (sNum / sDen).toFixed(4).replace(/\.?0+$/, '');
+
+      if (sDen === 1) {
+        out.textContent = `Дробь: ${sNum} • Десятичная: ${dec}`;
+      } else {
+        out.textContent = `Дробь: ${sNum}/${sDen} • Десятичная: ${dec}`;
+      }
+    } catch (err) {
+      out.textContent = `Ошибка: ${err.message}`;
+    }
+  }
+
+  function updateEyeIcon() {
+    const inp = document.getElementById('apiKeyInput');
+    const btn = document.getElementById('togglePassBtn');
+    if (!inp || !btn) return;
+    btn.innerHTML = inp.type === 'password' ? EYE_OPEN_SVG : EYE_CLOSED_SVG;
+  }
+
+  function bindMechanicalKeys() {
+    document.querySelectorAll('#mainApp .keys button').forEach(btn => {
+      if (btn.dataset.mechBound === '1') return;
+      btn.dataset.mechBound = '1';
+      const press = () => {
+        btn.classList.remove('is-pressed');
+        void btn.offsetWidth;
+        btn.classList.add('is-pressed');
+      };
+      const release = () => {
+        setTimeout(() => btn.classList.remove('is-pressed'), 160);
+      };
+      btn.addEventListener('pointerdown', press, { passive: true });
+      btn.addEventListener('pointerup', release, { passive: true });
+      btn.addEventListener('pointercancel', release, { passive: true });
+      btn.addEventListener('pointerleave', release, { passive: true });
+    });
+  }
+
+  function popElement(el, delayMs = 0) {
+    if (!el) return;
+    el.classList.remove('is-popping', 'is-exiting', 'is-settled');
+    el.style.animationDelay = '';
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(20px) scale(0.94)';
+    void el.offsetWidth;
+    setTimeout(() => {
+      el.style.opacity = '';
+      el.style.transform = '';
+      el.classList.add('is-popping');
+      setTimeout(() => {
+        el.classList.remove('is-popping');
+        el.classList.add('is-settled');
+      }, 880);
+    }, delayMs);
+  }
+
+  function animateContainerReplace(container, buildHtmlFn, animateCards = true) {
+    if (!container) return;
+    clearTimeout(replaceContainerTimer);
+    const existing = Array.from(container.querySelectorAll('.pop-anim'));
+    const applyNewContent = () => {
+      container.innerHTML = buildHtmlFn();
+      bindSmoothScrollFade();
+      if (animateCards) {
+        container.querySelectorAll('.pop-anim').forEach((el, i) => popElement(el, Math.min(i * 65, 260)));
+      } else {
+        container.querySelectorAll('.pop-anim').forEach(el => {
+          el.classList.remove('is-popping', 'is-exiting');
+          el.classList.add('is-settled');
+          el.style.opacity = '1';
+          el.style.transform = 'translateY(0) scale(1)';
+        });
+      }
+    };
+
+    if (!animateCards || !existing.length) {
+      applyNewContent();
+      return;
+    }
+
+    existing.forEach((el, idx) => {
+      el.classList.remove('is-popping', 'is-settled');
+      el.style.opacity = '';
+      el.style.transform = '';
+      el.style.animationDelay = `${Math.min(idx * 30, 120)}ms`;
+      el.classList.add('is-exiting');
+    });
+
+    replaceContainerTimer = setTimeout(() => {
+      applyNewContent();
+    }, 360);
+  }
+
+  function updateScrollFadeForContainer(container) {
+    if (!container) return;
+    const cRect = container.getBoundingClientRect();
+    if (cRect.height <= 0) return;
+    const isScrolled = container.scrollTop > 4;
+    const items = container.querySelectorAll('.pop-anim.is-settled, .message.saved-settled');
+    const edgeZone = Math.max(54, cRect.height * 0.16);
+    items.forEach(el => {
+      if (el.dataset.pinTop === '1' && !isScrolled) {
+        el.style.opacity = '1';
+        el.style.transform = 'translateY(0px) scale(1)';
+        return;
+      }
+      if (el.dataset.pinBottom === '1') {
+        el.style.opacity = '1';
+        el.style.transform = 'translateY(0px) scale(1)';
+        return;
+      }
+      const r = el.getBoundingClientRect();
+      if (r.height === 0) return;
+      let progress = 1;
+      let shiftY = 0;
+      const distTop = r.bottom - cRect.top;
+      const distBottom = cRect.bottom - r.top;
+      if (isScrolled && distTop < edgeZone) {
+        progress = Math.max(0.12, distTop / edgeZone);
+        shiftY = -(1 - progress) * 14;
+      } else if (distBottom < edgeZone) {
+        progress = Math.max(0.12, distBottom / edgeZone);
+        shiftY = (1 - progress) * 14;
+      }
+      const scale = 0.94 + 0.06 * progress;
+      el.style.opacity = progress.toFixed(3);
+      el.style.transform = `translateY(${shiftY.toFixed(1)}px) scale(${scale.toFixed(3)})`;
+    });
+  }
+
+  function animateScreenEntry(screenEl) {
+    if (!screenEl) return;
+    const items = Array.from(screenEl.querySelectorAll('.pop-anim'));
+    items.forEach((el, idx) => {
+      popElement(el, Math.min(idx * 75, 380));
+    });
+    setTimeout(() => updateScrollFadeForContainer(screenEl), 950);
+  }
+
+  function bindSmoothScrollFade() {
+    const scrollableScreens = [
+      document.getElementById('settingsScreen'),
+      document.getElementById('formulasScreen'),
+      document.getElementById('browserScreen'),
+      document.getElementById('helpScreen'),
+      document.getElementById('fractionsScreen'),
+      document.getElementById('chatContainer')
+    ];
+    scrollableScreens.forEach(sc => {
+      if (!sc || sc.dataset.fadeBound === '1') return;
+      sc.dataset.fadeBound = '1';
+      let rafId = null;
+      const runUpdate = () => {
+        rafId = null;
+        updateScrollFadeForContainer(sc);
+      };
+      sc.addEventListener('scroll', () => {
+        if (rafId) return;
+        rafId = requestAnimationFrame(runUpdate);
+      }, { passive: true });
+    });
+  }
+
+  function setCalcStyleMode(mode, silent = false) {
+    calcStyleMode = mode === 'plain' ? 'plain' : 'cat';
+    document.body.classList.toggle('plain-calc-mode', calcStyleMode === 'plain');
+    document.getElementById('calc-mode-plain')?.classList.toggle('selected', calcStyleMode === 'plain');
+    document.getElementById('calc-mode-cat')?.classList.toggle('selected', calcStyleMode === 'cat');
+
+    const noteEl = document.getElementById('moodDisabledNote');
+    const fracNoteEl = document.getElementById('calcFractionsDisabledNote');
+    const moodBtns = document.querySelectorAll('#moodCard .mini-option-btn');
+    const isPlain = calcStyleMode === 'plain';
+    if (noteEl) noteEl.style.display = isPlain ? 'block' : 'none';
+    if (fracNoteEl) fracNoteEl.style.display = isPlain ? 'none' : 'block';
+    moodBtns.forEach(btn => {
+      btn.style.opacity = isPlain ? '0.5' : '1';
+      btn.style.pointerEvents = isPlain ? 'none' : 'auto';
+    });
+
+    try { localStorage.setItem(STORAGE_KEYS.CALC_STYLE, calcStyleMode); } catch (e) {}
+    if (!silent) {
+      playClick();
+      showToast(isPlain ? 'Выбран обычный калькулятор' : 'Выбран кошачий калькулятор');
+    }
+  }
+
+  function startBrandHelpHold(e) {
+    if (e) e.preventDefault();
+    brandHelpTriggered = false;
+    clearTimeout(brandHelpTimer);
+    const pill = document.getElementById('brandHoldPill');
+    pill?.classList.add('is-holding');
+    showToast('Удерживай 3 сек для открытия Помощи...');
+    brandHelpTimer = setTimeout(() => {
+      brandHelpTriggered = true;
+      pill?.classList.remove('is-holding');
+      playClick();
+      openHelpScreen();
+    }, 3000);
+  }
+  function cancelBrandHelpHold(e) {
+    if (e) e.preventDefault();
+    clearTimeout(brandHelpTimer);
+    document.getElementById('brandHoldPill')?.classList.remove('is-holding');
+  }
+  function openHelpScreen() {
+    const hi = document.getElementById('helpSearchInput');
+    if (hi) hi.value = '';
+    renderHelpList(false);
+    switchScreen('helpScreen', true);
+  }
+  function closeHelpScreen() {
+    playClick();
+    switchScreen('splashScreen', true);
+  }
+  function clearHelpSearch() {
+    playClick();
+    const hi = document.getElementById('helpSearchInput');
+    if (hi) hi.value = '';
+    renderHelpList(true);
+  }
+  function renderHelpList(animateCards = false) {
+    const container = document.getElementById('helpContainer');
+    if (!container) return;
+    const q = (document.getElementById('helpSearchInput')?.value || '').trim().toLowerCase();
+    const clearBtn = document.getElementById('helpSearchClear');
+    if (clearBtn) clearBtn.classList.toggle('visible', q.length > 0);
+    const items = HELP_ITEMS.filter(x => !q || x.title.toLowerCase().includes(q) || x.desc.toLowerCase().includes(q) || x.group.toLowerCase().includes(q));
+    animateContainerReplace(container, () => {
+      if (!items.length) return '<div class="formula-empty pop-anim">Ничего не найдено</div>';
+      const grouped = [];
+      const map = new Map();
+      items.forEach(item => {
+        if (!map.has(item.group)) {
+          const g = { group: item.group, list: [] };
+          map.set(item.group, g);
+          grouped.push(g);
+        }
+        map.get(item.group).list.push(item);
+      });
+      return grouped.map(g => `<div class="formula-subject-card pop-anim"><div class="formula-subject-title">${g.group}</div>${g.list.map(h => `<div class="help-item-card"><div class="help-item-title">${h.title}</div><div class="help-item-desc">${h.desc}</div></div>`).join('')}</div>`).join('');
+    }, animateCards);
+  }
+
+  function setPcMode(enabled, silent = false) {
+    isPcMode = !!enabled;
+    document.body.classList.toggle('pc-mode', isPcMode);
+    const btn = document.getElementById('pcModeToggleBtn');
+    if (btn) {
+      btn.textContent = isPcMode ? 'Режим для ПК: ВКЛ' : 'Режим для ПК: ВЫКЛ';
+      btn.classList.toggle('selected', isPcMode);
+    }
+    try { localStorage.setItem(STORAGE_KEYS.PC_MODE, isPcMode ? '1' : '0'); } catch (e) {}
+    if (!silent) {
+      playClick();
+      showToast(isPcMode ? 'Режим для ПК включён' : 'Режим для ПК выключен');
+    }
+  }
+  function togglePcMode() { setPcMode(!isPcMode, false); }
+
+  function openBrowserScreen(initialTab = 'search') {
+    playClick();
+    switchScreen('browserScreen', true);
+    switchHubTab(initialTab, true);
+  }
+  function closeBrowserScreen() { playClick(); switchScreen('splashScreen', true); }
+
+  function switchHubTab(tab, instant = false) {
+    if (!instant) playClick();
+    const targetTab = tab === 'translate' ? 'translate' : 'search';
+    const seg = document.getElementById('hubSegmentedControl');
+    const btnS = document.getElementById('segBtnSearch');
+    const btnT = document.getElementById('segBtnTranslate');
+    const heroTitle = document.getElementById('hubHeroTitle');
+    const heroSub = document.getElementById('hubHeroSubtitle');
+
+    if (seg) seg.classList.toggle('is-translate', targetTab === 'translate');
+    if (btnS) btnS.classList.toggle('active', targetTab === 'search');
+    if (btnT) btnT.classList.toggle('active', targetTab === 'translate');
+
+    if (heroTitle) heroTitle.textContent = targetTab === 'translate' ? 'Переводчик RU ↔ EN' : 'Поиск в интернете';
+    if (heroSub) heroSub.textContent = targetTab === 'translate' ? 'Быстрый перевод • Правила и глаголы 7–8 класс' : 'Пиши слова — найду ответ и ссылки';
+
+    const searchPanel = document.getElementById('hubTabSearch');
+    const translatePanel = document.getElementById('hubTabTranslate');
+    const nextPanel = targetTab === 'translate' ? translatePanel : searchPanel;
+    const prevPanel = targetTab === 'translate' ? searchPanel : translatePanel;
+
+    clearTimeout(hubTabSwitchTimer);
+    if (instant || activeHubTab === targetTab) {
+      activeHubTab = targetTab;
+      searchPanel?.classList.remove('active', 'closing');
+      translatePanel?.classList.remove('active', 'closing');
+      nextPanel?.classList.add('active');
+      if (targetTab === 'translate') renderEnglishKnowledge(false);
+      nextPanel?.querySelectorAll('.pop-anim').forEach((el, idx) => popElement(el, Math.min(idx * 65, 240)));
+      return;
+    }
+
+    activeHubTab = targetTab;
+    if (prevPanel && prevPanel.classList.contains('active')) {
+      prevPanel.classList.remove('active');
+      prevPanel.classList.add('closing');
+    }
+
+    hubTabSwitchTimer = setTimeout(() => {
+      prevPanel?.classList.remove('closing');
+      nextPanel?.classList.remove('closing');
+      nextPanel?.classList.add('active');
+      if (targetTab === 'translate') renderEnglishKnowledge(false);
+      nextPanel?.querySelectorAll('.pop-anim').forEach((el, idx) => popElement(el, Math.min(idx * 65, 240)));
+      setTimeout(() => updateScrollFadeForContainer(document.getElementById('browserScreen')), 850);
+    }, 340);
+  }
+
+  function updateTranslateLabels() {
+    const srcName = document.getElementById('trSourceLangName');
+    const srcCode = document.getElementById('trSourceLangCode');
+    const trgName = document.getElementById('trTargetLangName');
+    const trgCode = document.getElementById('trTargetLangCode');
+    const srcInput = document.getElementById('trSourceInput');
+    const resBox = document.getElementById('trResultBox');
+
+    if (trSourceLang === 'ru') {
+      if (srcName) srcName.textContent = 'Русский';
+      if (srcCode) srcCode.textContent = 'RU';
+      if (trgName) trgName.textContent = 'Английский';
+      if (trgCode) trgCode.textContent = 'EN';
+      if (srcInput) srcInput.placeholder = 'Введите текст';
+      if (resBox && resBox.classList.contains('is-placeholder')) resBox.textContent = 'Enter text';
+    } else {
+      if (srcName) srcName.textContent = 'Английский';
+      if (srcCode) srcCode.textContent = 'EN';
+      if (trgName) trgName.textContent = 'Русский';
+      if (trgCode) trgCode.textContent = 'RU';
+      if (srcInput) srcInput.placeholder = 'Enter text';
+      if (resBox && resBox.classList.contains('is-placeholder')) resBox.textContent = 'Введите текст';
+    }
+  }
+
+  function swapTranslateDirection() {
+    playClick();
+    const swapBtn = document.getElementById('trSwapBtn');
+    swapBtn?.classList.toggle('rotated');
+
+    const prevSource = trSourceLang;
+    trSourceLang = trTargetLang;
+    trTargetLang = prevSource;
+
+    const srcInput = document.getElementById('trSourceInput');
+    const currentText = (srcInput?.value || '').trim();
+    if (trLastTranslated && currentText) {
+      srcInput.value = trLastTranslated;
+    }
+    updateTranslateLabels();
+
+    if ((srcInput?.value || '').trim()) {
+      runFastTranslation(true);
+    } else {
+      trLastTranslated = '';
+      const resBox = document.getElementById('trResultBox');
+      if (resBox) {
+        resBox.classList.add('is-placeholder');
+        resBox.textContent = trTargetLang === 'en' ? 'Enter text' : 'Введите текст';
+      }
+    }
+  }
+
+  function clearTranslationBox() {
+    playClick();
+    clearTimeout(trDebounceTimer);
+    trRequestSeq++;
+    trLastTranslated = '';
+    const srcInput = document.getElementById('trSourceInput');
+    const resBox = document.getElementById('trResultBox');
+    const statusEl = document.getElementById('trStatusText');
+    if (srcInput) srcInput.value = '';
+    if (resBox) {
+      resBox.classList.add('is-placeholder');
+      resBox.textContent = trTargetLang === 'en' ? 'Enter text' : 'Введите текст';
+    }
+    if (statusEl) statusEl.textContent = 'Только RU ↔ EN';
+  }
+
+  function copyTranslatedText() {
+    playClick();
+    if (!trLastTranslated) return showToast('Сначала введи текст для перевода');
+    fallbackCopyTextToClipboard(trLastTranslated);
+  }
+
+  function handleTranslateInput() {
+    clearTimeout(trDebounceTimer);
+    const text = (document.getElementById('trSourceInput')?.value || '').trim();
+    if (!text) {
+      trLastTranslated = '';
+      const resBox = document.getElementById('trResultBox');
+      const statusEl = document.getElementById('trStatusText');
+      if (resBox) {
+        resBox.classList.add('is-placeholder');
+        resBox.textContent = trTargetLang === 'en' ? 'Enter text' : 'Введите текст';
+      }
+      if (statusEl) statusEl.textContent = 'Только RU ↔ EN';
+      return;
+    }
+    const statusEl = document.getElementById('trStatusText');
+    if (statusEl) statusEl.textContent = 'Перевожу...';
+    trDebounceTimer = setTimeout(() => runFastTranslation(false), 550);
+  }
+
+  async function runFastTranslation(manualClick = false) {
+    if (manualClick) playClick();
+    clearTimeout(trDebounceTimer);
+    const text = (document.getElementById('trSourceInput')?.value || '').trim();
+    const resBox = document.getElementById('trResultBox');
+    const statusEl = document.getElementById('trStatusText');
+
+    if (!text) {
+      if (manualClick) showToast('Введи текст для перевода');
+      return;
+    }
+
+    const reqId = ++trRequestSeq;
+    if (statusEl) statusEl.textContent = 'Быстрый перевод...';
+
+    try {
+      const pair = `${trSourceLang}|${trTargetLang}`;
+      const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${encodeURIComponent(pair)}`;
+      const r = await fetch(url);
+      const data = await r.json();
+      if (reqId !== trRequestSeq) return;
+
+      const translated = String(data?.responseData?.translatedText || '').trim();
+      if (!translated || data?.responseStatus === 403) {
+        throw new Error('Сервис временно занят');
+      }
+
+      trLastTranslated = translated;
+      if (resBox) {
+        resBox.style.opacity = '0.25';
+        setTimeout(() => {
+          resBox.classList.remove('is-placeholder');
+          resBox.textContent = translated;
+          resBox.style.opacity = '1';
+        }, 180);
+      }
+      if (statusEl) statusEl.textContent = `${trSourceLang.toUpperCase()} → ${trTargetLang.toUpperCase()} • Готово`;
+    } catch (err) {
+      if (reqId !== trRequestSeq) return;
+      if (statusEl) statusEl.textContent = 'Ошибка сети';
+      if (manualClick) showToast('Ошибка перевода');
+    }
+  }
+
+  function selectEnglishCategory(cat) {
+    playClick();
+    selectedEngCat = cat;
+    ['all', 'tenses', 'verbs', 'rules'].forEach(c => {
+      document.getElementById('eng-cat-' + c)?.classList.toggle('active', c === cat);
+    });
+    renderEnglishKnowledge(true);
+  }
+
+  function clearEnglishSearch() {
+    playClick();
+    const inp = document.getElementById('engSearchInput');
+    if (inp) inp.value = '';
+    renderEnglishKnowledge(true);
+  }
+
+  function renderEnglishKnowledge(animateCards = false) {
+    const container = document.getElementById('englishKnowledgeContainer');
+    if (!container) return;
+    const q = (document.getElementById('engSearchInput')?.value || '').trim().toLowerCase();
+    const clearBtn = document.getElementById('engSearchClear');
+    if (clearBtn) clearBtn.classList.toggle('visible', q.length > 0);
+
+    const items = ENGLISH_KNOWLEDGE_DB.filter(x =>
+      (selectedEngCat === 'all' || x.cat === selectedEngCat) &&
+      (!q || x.title.toLowerCase().includes(q) || x.desc.toLowerCase().includes(q) || x.subject.toLowerCase().includes(q))
+    );
+
+    animateContainerReplace(container, () => {
+      if (!items.length) return '<div class="formula-empty pop-anim">По запросу ничего не найдено</div>';
+      const grouped = [];
+      const map = new Map();
+      items.forEach(item => {
+        if (!map.has(item.subject)) {
+          const g = { subject: item.subject, list: [] };
+          map.set(item.subject, g);
+          grouped.push(g);
+        }
+        map.get(item.subject).list.push(item);
+      });
+      return grouped.map(g => `<div class="formula-subject-card pop-anim"><div class="formula-subject-title">${g.subject}</div>${g.list.map(item => `<div class="help-item-card" onclick="copyFormulaText('${item.title.replace(/'/g, "\\'")}')"><div class="help-item-title">${item.title}</div><div class="help-item-desc">${item.desc}</div></div>`).join('')}</div>`).join('');
+    }, animateCards);
+  }
+
+  function handleBrowserInputKey(e) { if (e.key === 'Enter') navigateBrowserInput(); }
+  function navigateBrowserInput() {
+    playClick();
+    const q = (document.getElementById('browserUrlInput')?.value || '').trim();
+    if (!q) return showToast('Напиши слова для поиска');
+    if (/^https?:\/\//i.test(q) || (!q.includes(' ') && q.includes('.'))) {
+      window.open(/^https?:\/\//i.test(q) ? q : 'https://' + q, '_blank', 'noopener,noreferrer');
+      return;
+    }
+    runWordSearch(q);
+  }
+  function openExternalSearch(engine) {
+    playClick();
+    const q = (document.getElementById('browserUrlInput')?.value.trim()) || lastSearchQuery || '';
+    if (!q) return showToast('Сначала введи слова');
+    const enc = encodeURIComponent(q);
+    window.open(engine === 'google' ? `https://www.google.com/search?q=${enc}` : `https://duckduckgo.com/?q=${enc}`, '_blank', 'noopener,noreferrer');
+  }
+  async function runWordSearch(query) {
+    lastSearchQuery = query;
+    const input = document.getElementById('browserUrlInput');
+    if (input) input.value = query;
+    const titleEl = document.getElementById('searchResultsTitle');
+    const listEl = document.getElementById('searchResultsList');
+    const cardEl = document.getElementById('searchResultsCard');
+    if (titleEl) titleEl.textContent = `Поиск: ${query}`;
+    if (listEl) { listEl.className = 'formula-empty'; listEl.textContent = 'Ищу...'; }
+    const enc = encodeURIComponent(query);
+    const ddgUrl = `https://duckduckgo.com/?q=${enc}`, googleUrl = `https://www.google.com/search?q=${enc}`;
+    try {
+      const res = await fetch(`https://ru.wikipedia.org/w/api.php?action=query&list=search&srsearch=${enc}&utf8=&format=json&origin=*&srlimit=5`);
+      const hits = (await res.json())?.query?.search || [];
+      let html = `<div class="formula-item" onclick="window.open('${ddgUrl}','_blank','noopener,noreferrer')"><span class="formula-label">DuckDuckGo</span><span class="formula-expr">Весь веб ↗</span></div><div class="formula-item" onclick="window.open('${googleUrl}','_blank','noopener,noreferrer')"><span class="formula-label">Google</span><span class="formula-expr">Поиск ↗</span></div>`;
+      hits.forEach(item => {
+        const pageUrl = `https://ru.wikipedia.org/wiki/${encodeURIComponent(item.title)}`;
+        const snippet = String(item.snippet || '').replace(/<[^>]+>/g, '');
+        html += `<div class="formula-item" style="flex-direction:column;align-items:flex-start;gap:4px;" onclick="window.open('${pageUrl}','_blank','noopener,noreferrer')"><div style="display:flex;justify-content:space-between;width:100%;"><span class="formula-label">${item.title}</span><span class="formula-expr">Wiki ↗</span></div><div style="font-size:0.82rem;opacity:0.85;">${snippet}...</div></div>`;
+      });
+      if (listEl) { listEl.className = ''; listEl.innerHTML = html; }
+    } catch (e) {
+      if (listEl) { listEl.className = ''; listEl.innerHTML = `<div class="formula-item" onclick="window.open('${ddgUrl}','_blank','noopener,noreferrer')"><span class="formula-label">DuckDuckGo: ${query}</span><span class="formula-expr">Открыть ↗</span></div>`; }
+    }
+    popElement(cardEl, 60);
+  }
+  function triggerBrowserPhotoPicker() { playClick(); document.getElementById('browserPhotoInput')?.click(); }
+  function clearBrowserPhoto() {
+    pendingBrowserPhoto = null; pendingBrowserPhotoName = '';
+    const p = document.getElementById('browserPhotoInput'); if (p) p.value = '';
+    document.getElementById('browserPhotoPreview')?.classList.remove('active');
+    const r = document.getElementById('browserPhotoResult'); if (r) { r.classList.remove('visible'); r.textContent = ''; }
+  }
+  function handleBrowserPhotoSelected(ev) {
+    const file = ev.target.files?.[0];
+    if (!file || !file.type.startsWith('image/')) return showToast('Выбери изображение');
+    const reader = new FileReader();
+    reader.onload = e => {
+      const img = new Image();
+      img.onload = () => {
+        const maxSide = 1280; let w = img.width, h = img.height;
+        if (w > maxSide || h > maxSide) { if (w > h) { h = Math.round(h * maxSide / w); w = maxSide; } else { w = Math.round(w * maxSide / h); h = maxSide; } }
+        const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(img, 0, 0, w, h);
+        pendingBrowserPhoto = c.toDataURL('image/jpeg', 0.85); pendingBrowserPhotoName = file.name || 'Фото';
+        document.getElementById('browserPhotoThumb').src = pendingBrowserPhoto;
+        document.getElementById('browserPhotoName').textContent = pendingBrowserPhotoName;
+        document.getElementById('browserPhotoPreview').classList.add('active');
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+  async function analyzeBrowserPhoto() {
+    playClick();
+    const resBox = document.getElementById('browserPhotoResult');
+    if (!pendingBrowserPhoto) return showToast('Сначала выбери фото');
+    const apiKey = (localStorage.getItem(STORAGE_KEYS.API_KEY) || '').replace(/\s+/g, '');
+    if (!apiKey) return showToast('Сохрани ключ в Настройках');
+    if (resBox) { resBox.classList.add('visible'); resBox.textContent = 'Анализирую фото...'; }
+    try {
+      const r = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}` },
+        body: JSON.stringify({ model: getActiveModelId(), messages: [{ role: 'user', content: [{ type: 'text', text: 'Определи, что на фото, и дай краткий ответ и слова для поиска.' }, { type: 'image_url', image_url: { url: pendingBrowserPhoto } }] }] })
+      });
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.error?.message || 'Ошибка API');
+      if (resBox) { resBox.classList.add('visible'); resBox.textContent = cleanMarkdownSymbols(d.choices[0].message.content); }
+    } catch (err) { if (resBox) { resBox.classList.add('visible'); resBox.textContent = 'Ошибка: ' + err.message; } }
+  }
+
+  function openSettingsScreen() {
+    playClick();
+    const keyInput = document.getElementById('apiKeyInput');
+    const modelInput = document.getElementById('modelIdInput');
+    if (keyInput) keyInput.value = localStorage.getItem(STORAGE_KEYS.API_KEY) || '';
+    if (modelInput) modelInput.value = getActiveModelId();
+    updateEyeIcon();
+    switchScreen('settingsScreen', true);
+  }
+  function closeSettingsScreen() { playClick(); switchScreen('splashScreen', true); }
+  function selectGrade(g) { playClick(); selectedGrade = g; ['all', '6', '7', '8'].forEach(x => document.getElementById('grade-' + x)?.classList.toggle('active', x === g)); renderFormulasList(true); }
+  function clearFormulaSearch() { playClick(); const i = document.getElementById('formulaSearchInput'); if (i) i.value = ''; renderFormulasList(true); }
+  function copyFormulaText(expr) { playClick(); fallbackCopyTextToClipboard(expr); }
+  function renderFormulasList(animateCards = false) {
+    const container = document.getElementById('formulasContainer'); if (!container) return;
+    const q = (document.getElementById('formulaSearchInput')?.value || '').trim().toLowerCase();
+    const clearBtn = document.getElementById('formulaSearchClear'); if (clearBtn) clearBtn.classList.toggle('visible', q.length > 0);
+    const items = FORMULAS_DB.filter(x => (selectedGrade === 'all' || x.grade === selectedGrade) && (!q || x.label.toLowerCase().includes(q) || x.expr.toLowerCase().includes(q) || x.subject.toLowerCase().includes(q)));
+    animateContainerReplace(container, () => {
+      if (!items.length) return '<div class="formula-empty pop-anim">Ничего не найдено</div>';
+      const grouped = [];
+      const map = new Map();
+      items.forEach(item => {
+        if (!map.has(item.subject)) {
+          const group = { subject: item.subject, list: [] };
+          map.set(item.subject, group);
+          grouped.push(group);
+        }
+        map.get(item.subject).list.push(item);
+      });
+      return grouped.map(g => `<div class="formula-subject-card pop-anim"><div class="formula-subject-title">${g.subject}</div>${g.list.map(f => `<div class="formula-item" onclick="copyFormulaText('${f.expr.replace(/'/g, "\\'")}')"><span class="formula-label">${f.label}</span><span class="formula-expr">${f.expr}</span></div>`).join('')}</div>`).join('');
+    }, animateCards);
+  }
+
+  function makeChatObject(i = 1) { return { id: 'c_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5), title: `Чат ${i}`, customTitle: false, messages: [] }; }
+  function getActiveChat() { if (!aiChats.length) { const f = makeChatObject(1); aiChats = [f]; activeChatId = f.id; } return aiChats.find(c => c.id === activeChatId) || aiChats[0]; }
+  function saveChatsState() { try { localStorage.setItem(STORAGE_KEYS.CHATS, JSON.stringify(aiChats)); localStorage.setItem(STORAGE_KEYS.ACTIVE_CHAT, activeChatId || ''); } catch (e) {} }
+  function loadChatsState() {
+    try { const raw = JSON.parse(localStorage.getItem(STORAGE_KEYS.CHATS) || '[]'); if (Array.isArray(raw) && raw.length) { aiChats = raw; activeChatId = localStorage.getItem(STORAGE_KEYS.ACTIVE_CHAT) || raw[0].id; } } catch (e) {}
+    if (!aiChats.length) { const f = makeChatObject(1); aiChats = [f]; activeChatId = f.id; }
+    renderSavedChatHistory(false); renderAIChatsList();
+  }
+  function createNewChat(closeAfter = false) { playClick(); const c = makeChatObject(aiChats.length + 1); aiChats.unshift(c); activeChatId = c.id; saveChatsState(); renderSavedChatHistory(true); renderAIChatsList(); if (closeAfter) closeMenu('aiSecretMenu'); showToast('Новый чат'); }
+  function duplicateCurrentChat() {
+    playClick();
+    const src = getActiveChat();
+    const copy = {
+      id: 'c_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+      title: `${src.title || 'Чат'} (копия)`.slice(0, 40),
+      customTitle: true,
+      messages: JSON.parse(JSON.stringify(src.messages || []))
+    };
+    aiChats.unshift(copy);
+    activeChatId = copy.id;
+    saveChatsState();
+    renderSavedChatHistory(true);
+    renderAIChatsList();
+    showToast('Чат дублирован');
+  }
+  function switchToChat(id) { if (editingChatId === id) return; playClick(); activeChatId = id; saveChatsState(); renderSavedChatHistory(true); renderAIChatsList(); closeMenu('aiSecretMenu'); }
+  function clearCurrentChat() { playClick(); getActiveChat().messages = []; saveChatsState(); renderSavedChatHistory(true); renderAIChatsList(); showToast('Чат очищен'); }
+  function clearAllChats() {
+    playClick();
+    aiChats.forEach(c => { c.messages = []; });
+    saveChatsState();
+    renderSavedChatHistory(true);
+    renderAIChatsList();
+    showToast('Все сообщения очищены');
+  }
+  function deleteCurrentChat() { playClick(); aiChats = aiChats.filter(c => c.id !== activeChatId); if (!aiChats.length) aiChats = [makeChatObject(1)]; activeChatId = aiChats[0].id; saveChatsState(); renderSavedChatHistory(true); renderAIChatsList(); showToast('Чат удалён'); }
+  function deleteChatById(ev, id) {
+    ev.stopPropagation();
+    playClick();
+    aiChats = aiChats.filter(c => c.id !== id);
+    if (!aiChats.length) aiChats = [makeChatObject(1)];
+    if (activeChatId === id) activeChatId = aiChats[0].id;
+    saveChatsState();
+    renderSavedChatHistory(true);
+    renderAIChatsList();
+    showToast('Чат удалён');
+  }
+  function startRenameChat(ev, id) { ev.stopPropagation(); editingChatId = id; renderAIChatsList(); setTimeout(() => document.getElementById('renameInput_' + id)?.focus(), 40); }
+  function saveRenameChat(ev, id) { ev.stopPropagation(); const val = document.getElementById('renameInput_' + id)?.value.trim(); const ch = aiChats.find(c => c.id === id); if (ch && val) { ch.title = val.slice(0, 40); ch.customTitle = true; saveChatsState(); } editingChatId = null; renderAIChatsList(); }
+  function cancelRenameChat(ev) { ev.stopPropagation(); editingChatId = null; renderAIChatsList(); }
+  function handleRenameKey(ev, id) { if (ev.key === 'Enter') saveRenameChat(ev, id); if (ev.key === 'Escape') cancelRenameChat(ev); }
+  function getMessageTextPreview(msg) {
+    if (!msg) return 'Сообщений пока нет';
+    if (Array.isArray(msg.content)) {
+      const txt = msg.content.find(p => p.type === 'text')?.text;
+      const hasImg = msg.content.some(p => p.type === 'image_url');
+      return txt || (hasImg ? 'Фото' : 'Сообщение');
+    }
+    return String(msg.content || 'Сообщение');
+  }
+  function renderAIChatsList() {
+    const list = document.getElementById('aiChatsList');
+    const summary = document.getElementById('chatsSummaryBar');
+    const q = (document.getElementById('chatFilterInput')?.value || '').trim().toLowerCase();
+    const totalMsgs = aiChats.reduce((acc, c) => acc + ((c.messages || []).length), 0);
+    if (summary) summary.textContent = `Всего чатов: ${aiChats.length} • Сообщений: ${totalMsgs}`;
+    if (!list) return;
+    const filtered = aiChats.filter((c, idx) => {
+      if (!q) return true;
+      const title = (c.title || `Чат ${idx + 1}`).toLowerCase();
+      const body = (c.messages || []).map(m => getMessageTextPreview(m).toLowerCase()).join(' ');
+      return title.includes(q) || body.includes(q);
+    });
+    if (!filtered.length) {
+      list.innerHTML = '<div class="history-empty">Чаты по запросу не найдены</div>';
+      return;
+    }
+    list.innerHTML = filtered.map((c) => {
+      const realIdx = aiChats.findIndex(x => x.id === c.id);
+      const title = c.title || `Чат ${realIdx + 1}`;
+      const count = (c.messages || []).length;
+      const lastMsg = count ? getMessageTextPreview(c.messages[c.messages.length - 1]) : 'Пустой чат — начни переписку';
+      if (editingChatId === c.id) {
+        return `<div class="chat-card-item ${c.id === activeChatId ? 'active-chat' : ''}"><div class="chat-rename-row"><input class="chat-rename-input" id="renameInput_${c.id}" value="${title.replace(/"/g, '&quot;')}" onkeydown="handleRenameKey(event,'${c.id}')"><button type="button" class="chat-rename-action" onclick="saveRenameChat(event,'${c.id}')">✓</button><button type="button" class="chat-rename-action" onclick="cancelRenameChat(event)">✕</button></div></div>`;
+      }
+      return `<div class="chat-card-item ${c.id === activeChatId ? 'active-chat' : ''}" onclick="switchToChat('${c.id}')">
+        <div class="chat-card-top">
+          <span class="chat-card-title">${title}</span>
+          <span class="chat-card-badge">${count} сообщ.</span>
+        </div>
+        <div class="chat-card-preview">${lastMsg}</div>
+        <div class="chat-card-actions" onclick="event.stopPropagation()">
+          <button type="button" class="chat-mini-action" onclick="startRenameChat(event,'${c.id}')">${PENCIL_SVG} Переименовать</button>
+          <button type="button" class="chat-mini-action" onclick="switchToChat('${c.id}')">Открыть</button>
+          <button type="button" class="chat-mini-action danger" onclick="deleteChatById(event,'${c.id}')">Удалить</button>
+        </div>
+      </div>`;
+    }).join('');
+  }
+  function pushCalcHistory(expr, res) { calcHistory.unshift({ expr, res }); calcHistory = calcHistory.slice(0, 12); try { localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(calcHistory)); } catch (e) {} }
+  function renderCalcHistory() { const l = document.getElementById('historyList'); if (!l) return; l.innerHTML = calcHistory.length ? calcHistory.map(h => `<div class="history-item-btn" onclick="applyHistoryValue('${String(h.res).replace(/'/g, "\\'")}')"><span>${h.expr} =</span><b>${h.res}</b></div>`).join('') : '<div class="history-empty">Пока пусто</div>'; }
+  function applyHistoryValue(v) { playClick(); closeMenu('historyMenu'); currentInput = String(v); shouldResetDisplay = true; updateDisplay(); }
+  function clearCalcHistory() { playClick(); calcHistory = []; localStorage.removeItem(STORAGE_KEYS.HISTORY); renderCalcHistory(); }
+  function selectMood(m, silent = false) { if (calcStyleMode === 'plain' && !silent) return showToast('Не поддерживается на обычном калькуляторе'); if (!silent) playClick(); activeMood = m; document.getElementById('catCalc')?.classList.remove('cat-eyes-open', 'cat-surprised', 'cat-angry'); if (m !== 'normal') document.getElementById('catCalc')?.classList.add(m); ['normal', 'cat-eyes-open', 'cat-surprised', 'cat-angry'].forEach(x => document.getElementById({ normal: 'mood-normal', 'cat-eyes-open': 'mood-open', 'cat-surprised': 'mood-surprised', 'cat-angry': 'mood-angry' }[x])?.classList.toggle('selected', x === m)); try { localStorage.setItem(STORAGE_KEYS.MOOD, m); } catch (e) {} }
+  function flashCatMood(m, d = 1300) { if (calcStyleMode === 'plain') return; clearTimeout(catMoodTimeout); const c = document.getElementById('catCalc'); c?.classList.remove('cat-eyes-open', 'cat-surprised', 'cat-angry'); if (m !== 'normal') c?.classList.add(m); catMoodTimeout = setTimeout(() => selectMood(activeMood, true), d); }
+  function setDisplayFont(f, silent = false) { if (!silent) playClick(); const mode = ['mono', 'rounded', 'bold'].includes(f) ? f : 'mono'; document.body.classList.remove('app-font-mono', 'app-font-rounded', 'app-font-bold'); document.body.classList.add('app-font-' + mode); ['mono', 'rounded', 'bold'].forEach(x => document.getElementById('font-' + x)?.classList.toggle('selected', x === mode)); try { localStorage.setItem(STORAGE_KEYS.FONT, mode); } catch (e) {} }
+  function handlePanicCornerTap() { panicCornerTapCount++; clearTimeout(panicCornerTimer); if (panicCornerTapCount >= 2) { panicCornerTapCount = 0; currentInput = '0'; updateDisplay(); switchScreen('splashScreen', true); return; } panicCornerTimer = setTimeout(() => { panicCornerTapCount = 0; }, 450); }
+  function switchScreen(id, fastSwitch = true) {
+    clearTimeout(screenTransitionTimer);
+    const target = document.getElementById(id);
+    if (!target) return;
+    document.querySelectorAll('.screen').forEach(s => {
+      if (s.id !== id) s.classList.remove('active', 'closing');
+    });
+    target.scrollTop = 0;
+    if (id === 'formulasScreen') renderFormulasList(false);
+    if (id === 'helpScreen') renderHelpList(false);
+    target.classList.remove('closing');
+    target.classList.add('active');
+    if (id === 'mainApp') bindMechanicalKeys();
+    animateScreenEntry(target);
+  }
+  function startWorkHold(e) { if (e) e.preventDefault(); workHoldTriggered = false; workHoldProcessed = false; clearTimeout(workHoldTimer); workHoldTimer = setTimeout(() => { workHoldTriggered = true; playClick(); switchScreen('formulasScreen', true); }, 550); }
+  function cancelWorkHold(e) { if (e) e.preventDefault(); clearTimeout(workHoldTimer); if (!workHoldTriggered && !workHoldProcessed) { workHoldProcessed = true; playClick(); switchScreen('mainApp', true); } }
+  function exitToSplash() { playClick(); switchScreen('splashScreen', true); }
+  function openAISecretMenu() { playClick(); editingChatId = null; const fi = document.getElementById('chatFilterInput'); if (fi) fi.value = ''; renderAIChatsList(); openMenu('aiSecretMenu'); }
+  function openAIScreen() {
+    playClick();
+    switchScreen('aiScreen', true);
+    renderSavedChatHistory(true);
+    setTimeout(() => {
+      if (chatContainer) {
+        chatContainer.scrollTop = chatContainer.scrollHeight;
+        updateScrollFadeForContainer(chatContainer);
+      }
+    }, 160);
+  }
+  function closeAIScreen() { playClick(); switchScreen('splashScreen', true); }
+  function cleanMarkdownSymbols(t) { return String(t || '').replace(/\*\*/g, '').replace(/`/g, '').trim(); }
+  function getActiveModelId() { return (localStorage.getItem(STORAGE_KEYS.MODEL_ID) || '').trim() || DEFAULT_MODEL_ID; }
+  function saveModelId() { playClick(); const v = (document.getElementById('modelIdInput')?.value || '').trim() || DEFAULT_MODEL_ID; localStorage.setItem(STORAGE_KEYS.MODEL_ID, v); showToast('Модель: ' + v); }
+  function triggerPhotoPicker() { playClick(); document.getElementById('photoFileInput')?.click(); }
+  function clearPendingPhoto() { pendingPhotoDataUrl = null; pendingPhotoName = ''; document.getElementById('imagePreviewBar')?.classList.remove('active'); }
+  function handlePhotoSelected(ev) {
+    const f = ev.target.files?.[0]; if (!f || !f.type.startsWith('image/')) return;
+    const r = new FileReader(); r.onload = e => { pendingPhotoDataUrl = e.target.result; pendingPhotoName = f.name || 'Фото'; document.getElementById('imagePreviewThumb').src = pendingPhotoDataUrl; document.getElementById('imagePreviewName').textContent = pendingPhotoName; document.getElementById('imagePreviewBar').classList.add('active'); }; r.readAsDataURL(f);
+  }
+  function appendMessageBubble(text, sender, img = null, options = {}) {
+    const { animateTyping = false, staggerDelay = 0, savedEnter = false } = options;
+    const d = document.createElement('div'); d.className = `message ${sender}`;
+    if (savedEnter) {
+      d.classList.add('saved-enter');
+      d.style.animationDelay = `${staggerDelay}ms`;
+      setTimeout(() => {
+        d.classList.remove('saved-enter');
+        d.classList.add('saved-settled');
+      }, 820 + staggerDelay);
+    } else {
+      d.classList.add('saved-settled');
+    }
+    if (img) { const i = document.createElement('img'); i.className = 'chat-photo'; i.src = img; d.appendChild(i); }
+    let span = null;
+    if (text || animateTyping) {
+      span = document.createElement('div');
+      if (sender === 'ai') span.className = 'ai-text-body';
+      d.appendChild(span);
+    }
+    chatContainer.appendChild(d);
+    const cleanText = sender === 'ai' ? cleanMarkdownSymbols(text) : text;
+    if (sender === 'ai' && animateTyping && span && cleanText) {
+      d.classList.add('is-typing');
+      let idx = 0;
+      const step = Math.max(1, Math.ceil(cleanText.length / 95));
+      const timer = setInterval(() => {
+        idx = Math.min(cleanText.length, idx + step);
+        span.textContent = cleanText.slice(0, idx);
+        chatContainer.scrollTop = chatContainer.scrollHeight;
+        updateScrollFadeForContainer(chatContainer);
+        if (idx >= cleanText.length) {
+          clearInterval(timer);
+          d.classList.remove('is-typing');
+        }
+      }, 32);
+    } else if (span && cleanText) {
+      span.textContent = cleanText;
+    }
+    chatContainer.scrollTo({ top: chatContainer.scrollHeight, behavior: 'smooth' });
+    setTimeout(() => updateScrollFadeForContainer(chatContainer), 120);
+    return d;
+  }
+  function renderSavedChatHistory(animateList = false) {
+    chatContainer.innerHTML = '';
+    const msgs = getActiveChat().messages || [];
+    msgs.forEach((m, idx) => {
+      let txt = '', img = null;
+      if (Array.isArray(m.content)) m.content.forEach(p => { if (p.type === 'text') txt = p.text; if (p.type === 'image_url') img = p.image_url?.url; });
+      else txt = m.content || '';
+      const delay = animateList ? Math.min(idx * 65, 380) : 0;
+      appendMessageBubble(txt, m.role === 'user' ? 'user' : 'ai', img, { staggerDelay: delay, savedEnter: animateList });
+    });
+    setTimeout(() => updateScrollFadeForContainer(chatContainer), animateList ? 850 : 60);
+  }
+  function togglePasswordVisibility() { playClick(); const i = document.getElementById('apiKeyInput'); if (!i) return; i.type = i.type === 'password' ? 'text' : 'password'; updateEyeIcon(); }
+  function saveApiKey() { playClick(); const k = (document.getElementById('apiKeyInput')?.value || '').replace(/\s+/g, ''); if (k) { localStorage.setItem(STORAGE_KEYS.API_KEY, k); showToast('Ключ сохранён'); } }
+  function deleteApiKey() { playClick(); localStorage.removeItem(STORAGE_KEYS.API_KEY); document.getElementById('apiKeyInput').value = ''; showToast('Ключ удалён'); }
+  function handleKeyPress(e) { if (e.key === 'Enter') sendMessage(); }
+  async function sendMessage() {
+    const input = document.getElementById('chatInput'); const text = input.value.trim(); const photo = pendingPhotoDataUrl;
+    if (!text && !photo) return;
+    const apiKey = (localStorage.getItem(STORAGE_KEYS.API_KEY) || '').replace(/\s+/g, '');
+    if (!apiKey) return showToast('Введи API ключ в Настройках');
+    playClick(); input.value = ''; clearPendingPhoto();
+    const chat = getActiveChat();
+    const content = photo ? [{ type: 'text', text: text || 'Разбери фото' }, { type: 'image_url', image_url: { url: photo } }] : text;
+    appendMessageBubble(text || 'Фото', 'user', photo);
+    chat.messages.push({ role: 'user', content }); saveChatsState(); renderAIChatsList();
+    const loading = appendMessageBubble('Печатает...', 'loading', null);
+    try {
+      const r = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}` }, body: JSON.stringify({ model: getActiveModelId(), messages: chat.messages }) });
+      const d = await r.json(); loading.remove();
+      if (!r.ok) throw new Error(d.error?.message || 'Ошибка API');
+      const reply = cleanMarkdownSymbols(d.choices[0].message.content);
+      appendMessageBubble(reply, 'ai', null, { animateTyping: true }); chat.messages.push({ role: 'assistant', content: reply }); saveChatsState(); renderAIChatsList();
+    } catch (e) { loading.remove(); appendMessageBubble('Ошибка: ' + e.message, 'ai', null, { animateTyping: true }); }
+  }
+  function updateDisplay() {
+    const target = displayValueEl || displayEl;
+    if (!target) return;
+    target.textContent = currentInput;
+    if (displayValueEl) {
+      displayValueEl.classList.remove('is-animating');
+      void displayValueEl.offsetWidth;
+      displayValueEl.classList.add('is-animating');
+    }
+  }
+  function appendNumber(n) { playClick(); displayEl.classList.remove('red-text'); currentInput = (currentInput === '0' || shouldResetDisplay) ? n : currentInput + n; shouldResetDisplay = false; updateDisplay(); }
+  function appendOperator(op) { playClick(); displayEl.classList.remove('red-text'); currentInput = ['+', '-', '*', '/'].includes(currentInput.slice(-1)) ? currentInput.slice(0, -1) + op : currentInput + op; shouldResetDisplay = false; updateDisplay(); }
+  function clearDisplay() { playClick(); displayEl.classList.remove('red-text'); currentInput = '0'; shouldResetDisplay = false; updateDisplay(); }
+  function startClearHold(e) { if (e) e.preventDefault(); isClearProcessed = false; isClearHolding = false; clearTimeout(clearHoldTimeout); clearHoldTimeout = setTimeout(() => { isClearHolding = true; isClearProcessed = true; renderCalcHistory(); openMenu('historyMenu'); }, 600); }
+  function cancelClearHold(e) { if (e) e.preventDefault(); clearTimeout(clearHoldTimeout); if (!isClearHolding && !isClearProcessed) { isClearProcessed = true; clearDisplay(); } }
+  function toggleSign() { playClick(); if (currentInput !== '0' && currentInput !== 'Ошибка') { currentInput = currentInput.startsWith('-') ? currentInput.slice(1) : '-' + currentInput; updateDisplay(); } }
+  function appendRoot() {
+    playClick();
+    displayEl.classList.remove('red-text');
+    try {
+      const baseVal = evalMathExpression(currentInput);
+      if (baseVal < 0) throw new Error('Negative sqrt');
+      const v = Math.sqrt(baseVal);
+      const r = String(v % 1 ? parseFloat(v.toFixed(4)) : v);
+      pushCalcHistory(`√(${currentInput})`, r);
+      currentInput = r;
+      shouldResetDisplay = true;
+      updateDisplay();
+    } catch {
+      currentInput = 'Ошибка';
+      shouldResetDisplay = true;
+      updateDisplay();
+      flashCatMood('cat-surprised');
+    }
+  }
+  function calculate(isEq = false) {
+    playClick();
+    displayEl.classList.remove('red-text');
+    const expr = currentInput.replace(/\s+/g, '');
+    if (expr === '6+7') {
+      currentInput = 'иди нахуй';
+      displayEl.classList.add('red-text');
+      shouldResetDisplay = true;
+      updateDisplay();
+      flashCatMood('cat-angry', 1600);
+      return;
+    }
+    try {
+      const v = evalMathExpression(expr);
+      const r = String(v % 1 ? parseFloat(v.toFixed(4)) : v);
+      pushCalcHistory(expr, r);
+      currentInput = r;
+      shouldResetDisplay = true;
+      updateDisplay();
+      if (isEq) catMeow();
+    } catch {
+      currentInput = 'Ошибка';
+      shouldResetDisplay = true;
+      updateDisplay();
+      flashCatMood('cat-surprised');
+    }
+  }
+  function startDisplayHold(e) { if (e) e.preventDefault(); const now = Date.now(); if (now - lastDisplayTapTime < 300) { clearTimeout(dispHoldTimeout); copyToClipboard(); lastDisplayTapTime = 0; return; } lastDisplayTapTime = now; dispHoldTimeout = setTimeout(() => openMenu('displayMenu'), 600); }
+  function cancelDisplayHold(e) { if (e) e.preventDefault(); clearTimeout(dispHoldTimeout); }
+  function copyToClipboard() { playClick(); fallbackCopyTextToClipboard(currentInput); }
+  function fallbackCopyTextToClipboard(t) { const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); showToast('Скопировано'); } catch {} document.body.removeChild(ta); }
+  function pasteFromClipboard() { playClick(); closeMenu('displayMenu'); navigator.clipboard?.readText().then(t => { if (t && /^[0-9+\-*/.() ]+$/.test(t)) { currentInput = t; shouldResetDisplay = false; updateDisplay(); } }); }
+  function showToast(m) { const t = document.getElementById('custom-toast'); if (!t) return; clearTimeout(toastTimer); t.textContent = m; t.classList.add('show'); toastTimer = setTimeout(() => t.classList.remove('show'), 2500); }
+  function openMenu(id) {
+    playClick();
+    clearTimeout(menuCloseTimers[id]);
+    const m = document.getElementById(id);
+    if (!m) return;
+    m.classList.remove('closing');
+    void m.offsetWidth;
+    m.classList.add('active');
+  }
+  function closeMenu(id) {
+    playClick();
+    if (id === 'aiSecretMenu') editingChatId = null;
+    const m = document.getElementById(id);
+    if (!m) return;
+    clearTimeout(menuCloseTimers[id]);
+    if (!m.classList.contains('active') && !m.classList.contains('closing')) return;
+    m.classList.remove('active');
+    void m.offsetWidth;
+    m.classList.add('closing');
+    menuCloseTimers[id] = setTimeout(() => {
+      m.classList.remove('closing');
+    }, 450);
+  }
+  function syncMetaThemeColor() {
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    const bgVal = getComputedStyle(document.body).backgroundColor;
+    if (metaTheme && bgVal) metaTheme.setAttribute('content', bgVal);
+  }
+  function setTheme(theme, silent = false) {
+    if (!silent) playClick();
+    const valid = theme === 'midnight' ? 'midnight' : 'white';
+    document.body.classList.remove('midnight-smoke-theme');
+    if (valid === 'midnight') document.body.classList.add('midnight-smoke-theme');
+    ['white', 'midnight'].forEach(t => {
+      document.getElementById('theme-btn-' + t)?.classList.toggle('selected', t === valid);
+    });
+    try { localStorage.setItem(STORAGE_KEYS.THEME, valid); } catch (e) {}
+    syncMetaThemeColor();
+  }
+  function toggleSound() { isSoundOn = !isSoundOn; const b = document.getElementById('soundToggleBtn'); b?.classList.toggle('off', !isSoundOn); if (b) b.textContent = isSoundOn ? 'Выключить звук' : 'Включить звук'; try { localStorage.setItem(STORAGE_KEYS.SOUND, isSoundOn ? '1' : '0'); } catch (e) {} if (isSoundOn) playClick(); }
+  function playClick() { if (!isSoundOn) return; const Ctx = window.AudioContext || window.webkitAudioContext; if (!Ctx) return; const ctx = new Ctx(), o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.setValueAtTime(600, ctx.currentTime); o.frequency.exponentialRampToValueAtTime(300, ctx.currentTime + 0.05); g.gain.setValueAtTime(0.08, ctx.currentTime); o.connect(g); g.connect(ctx.destination); o.start(); o.stop(ctx.currentTime + 0.05); }
+  function catMeow() { if (calcStyleMode === 'plain') return; flashCatMood('cat-eyes-open', 800); playClick(); }
+  (function init() {
+    try {
+      setTheme(localStorage.getItem(STORAGE_KEYS.THEME) || 'white', true);
+      setDisplayFont(localStorage.getItem(STORAGE_KEYS.FONT) || 'mono', true);
+      setCalcStyleMode(localStorage.getItem(STORAGE_KEYS.CALC_STYLE) || 'cat', true);
+      selectMood(localStorage.getItem(STORAGE_KEYS.MOOD) || 'normal', true);
+      setPcMode(localStorage.getItem(STORAGE_KEYS.PC_MODE) === '1', true);
+      if (localStorage.getItem(STORAGE_KEYS.SOUND) === '0') toggleSound();
+      calcHistory = JSON.parse(localStorage.getItem(STORAGE_KEYS.HISTORY) || '[]');
+    } catch (e) {}
+    updateEyeIcon();
+    updateTranslateLabels();
+    loadChatsState();
+    renderFormulasList(false);
+    renderEnglishKnowledge(false);
+    renderHelpList(false);
+    bindSmoothScrollFade();
+    bindMechanicalKeys();
+    const initialScreen = document.querySelector('.screen.active');
+    if (initialScreen) animateScreenEntry(initialScreen);
+  })();
+</script>
+</body>
+</html>
